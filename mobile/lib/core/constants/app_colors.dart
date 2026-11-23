@@ -13,6 +13,9 @@ abstract class AppColors {
 
   // ─── Semantic Colors ───
   static const Color error = Color(0xFFDC3545);
+  static const Color errorMaterial = Color(0xFFBA1A1A);
+  static const Color errorContainer = Color(0xFFFFDAD6);
+  static const Color onErrorContainer = Color(0xFF93000A);
   static const Color success = Color(0xFF28A745);
   static const Color warning = Color(0xFFFFC107);
   static const Color info = Color(0xFF17A2B8);
