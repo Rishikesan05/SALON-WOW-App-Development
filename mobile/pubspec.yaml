@@ -24,4 +24,9 @@ flutter:
   assets:
     - assets/images/salon_wow_logo.png
     - assets/icons/arrow_right.svg
+    - assets/icons/error_exclamation.svg
+    - assets/icons/error_x.svg
+    - assets/icons/eye_off.svg
+    - assets/icons/eye_on.svg
+    - assets/icons/info_circle.svg
     - assets/icons/location_pin.svg
