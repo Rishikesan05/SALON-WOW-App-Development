@@ -1,51 +1,39 @@
-# WOW Salon - Appointment Lifecycle & Backend Business Rules
+# Salon WOW — Appointment Lifecycle & Backend Business Rules
 
-This document specifies the core backend service rules implemented in the NestJS backend for WOW Salon. These rules govern appointment scheduling, concurrency, loyalty points, pricing integrity, stylist assignment, and background tasks.
+This document specifies the core backend service rules governing the **9-Table Production Database Schema** (`prisma/schema.prisma`) for Salon WOW.
 
 ---
 
-## 1. Cancellation & Rescheduling Rules
-- **Minimum Notice Window**: Appointments can only be cancelled or rescheduled if `appointment.time - now() >= salon_settings.reschedule_min_minutes` (default: 60 minutes).
-- **Rescheduled Status & Audit**: A rescheduled booking returns to `PENDING` status, sets `rescheduled_from_id` pointing to the original appointment ID, and captures audit details (`cancelled_at`, `cancellation_reason`).
+## 1. Appointment Status Flow (No Self-Service Cancel)
+- Supported statuses: `PENDING`, `CONFIRMED`, `COMPLETED`, `REJECTED`.
+- There is **no self-service cancel status**. Customers contact the salon directly if changes are needed; Admin manages transitions (`PENDING` → `CONFIRMED` | `REJECTED`, and `CONFIRMED` → `COMPLETED`).
+- Each booking uses a single human-readable primary key (`appointment_id`, e.g. `WOW-84920`).
 
-## 2. Dynamic Stylist Auto-Assignment (`stylist_type = 'ANY'`)
-When a customer selects `stylist_type = 'ANY'`, the server dynamically picks an eligible stylist matching all of the following conditions:
-1. **Status**: Stylist is `Active`.
-2. **Gender Alignment**: Stylist gender matches the customer/service gender criteria.
-3. **Service Capability**: Stylist is linked to **ALL** selected services via `stylist_services`.
-4. **Working Hours**: The target time window falls entirely within the stylist's (or salon-wide) `working_hours`.
-5. **No Conflicts**: Stylist is not scheduled for a `break`, on an `unavailable_date`, or having an overlapping booking.
+## 2. 1-Male + 1-Female Stylist Floor Concurrency
+- Salon WOW operates **2 active floor stylists**: 1 `MALE` stylist and 1 `FEMALE` stylist.
+- Every booking confirms `customer_gender` (`MALE` | `FEMALE`) and routes to the matching stylist (`stylist_id`), and each `service` / `offer` is directly assigned to its performing `stylist_id`.
+- **Same-gender concurrency is blocked**: enforced by PostgreSQL GiST exclusion constraint `no_overlapping_stylist_appointments` on `(stylist_id, tstzrange(start_time, end_time)) WHERE (status IN ('PENDING', 'CONFIRMED'))`.
+- **Opposite-gender concurrency is allowed**: a `MALE` booking and a `FEMALE` booking at the same time slot succeed concurrently because they target different stylists.
 
-## 3. Server-Side Pricing & Duration Authority
-- **Zero-Trust Client Pricing**: The server strictly re-calculates total duration, unit prices, and offer discounts on the backend.
-- Prices are derived from `services.price` and `offers.discount` / `offers.discount_type`.
-- Client-submitted totals or unit prices are never persisted directly without verification.
+## 3. Standard Working Hours & Admin Schedule Blocks
+- Default salon operating hours (`opens_at`, `closes_at`, default `09:00:00` – `19:00:00`) are stored directly in `salon_settings`.
+- Specific closures, holidays, maintenance windows, or stylist leaves are stored in `schedule_blocks` (`stylist_id IS NULL` blocks the entire salon; a non-null `stylist_id` blocks only that stylist).
+- Customer bookings overlapping any matching `schedule_blocks` window must be rejected at validation time.
 
-## 4. Pending Booking Slot Hold & Release
-- A booking created with `PENDING` status holds the selected time slot.
-- If not approved within `salon_settings.pending_hold_minutes` (default: 30 minutes), or upon explicit rejection/cancellation, the slot hold is released immediately.
+## 4. Server-Side Pricing, Cash Payments & Offer Redemption
+- **Zero-Trust Client Pricing**: The server derives `total_amount` and `points_to_award` directly from `services` or `offers` — never trusting client-supplied amounts.
+- **Cash at Salon (`CASH`)**: Payment is collected in person when the service is rendered; `COMPLETED` marks the visit settled.
+- **Offers (`CASH` or `WOW_POINTS`)**: Offers can be booked by paying full `cash_price` OR redeeming full `points_cost` (`payment_type = 'WOW_POINTS'`, `total_amount = 0.00`).
 
-## 5. Loyalty Points Transaction Integrity
-- WOW points are awarded **only** when an appointment transitions to `COMPLETED` status.
-- Calculation uses `salon_settings.points_per_100_lkr` (default: 10 points per 100 LKR spent).
-- Handled inside a single atomic database transaction:
-  1. Increment `loyalty.points` for the customer.
-  2. Create a `loyalty_transactions` record (`type = 'EARNED'`, `points = +N`, `appointment_id = ...`).
-- Enforced by `@unique([appointment_id, type])` to prevent duplicate rewards.
+## 5. WOW Points & Loyalty Tier Rules
+- Each service defines a fixed `points_reward` (default `50`).
+- When a booking is created, `points_to_award` snapshots the reward amount (or `0` for `WOW_POINTS` redemptions).
+- **Atomic Award on Completion**: Points are added to `users.loyalty_points` **only** when the appointment transitions to `COMPLETED`, inside a single database transaction.
+- `users.loyalty_tier` (`SILVER`, `GOLD`, `PLATINUM`) reflects the customer's tier for tier-targeted offers (`offers.target_tier`).
 
-## 6. Stylist-Specific Availability Architecture
-- Slot availability is strictly computed per stylist (`stylist_id`).
-- A `time_slot` or time window must never be marked as globally booked across the salon when other qualified stylists remain available.
+## 6. AI Hairstyle Consultation (On-the-Fly, No Media Persistence)
+- Users hold at most `2` credits (`users.ai_credits`, enforced by `CHECK (ai_credits >= 0 AND ai_credits <= 2)`).
+- Uploaded selfie photos and generated recommendations are **never stored in the database**. Analysis runs on-the-fly and users save results directly to their device gallery.
 
-## 7. Automated Cleanup of AI Hairstyle Recommendations
-- Daily scheduled cron job deletes expired records from `hairstyle_recommendations` where `expires_at <= now()`.
-- Cleans up associated stored image files referenced by `image_path` from storage.
-
-## 8. Event-Driven Notification Triggers
-Notifications (`notifications` table) are automatically dispatched for the following appointment lifecycle events:
-- **Submit**: Customer creates a new booking request.
-- **Approve**: Admin or stylist confirms the appointment.
-- **Reject**: Admin or stylist rejects the pending booking.
-- **Cancel**: Appointment is cancelled by customer or admin.
-- **Reschedule**: Booking is rescheduled to a new time slot.
-- **Points Earned**: Loyalty points are awarded upon appointment completion.
+## 7. Event-Driven Notifications
+- Records in `notifications` (`BOOKING`, `POINTS`, `OFFER`) are created for booking confirmations/rejections, points awarded upon completion, and promotional offers.
