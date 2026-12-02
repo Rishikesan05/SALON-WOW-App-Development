@@ -1,4 +1,4 @@
-﻿name: salon_wow
+name: salon_wow
 description: Smart Salon Appointment & Management System for Salon WOW.
 publish_to: 'none'
 version: 1.0.0+1
@@ -21,3 +21,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/salon_wow_logo.png
+    - assets/icons/arrow_right.svg
+    - assets/icons/location_pin.svg
