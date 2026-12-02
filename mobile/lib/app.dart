@@ -15,10 +15,10 @@ class SalonWowApp extends StatelessWidget {
         colorScheme: const ColorScheme.light(
           primary: AppColors.primary,
           secondary: AppColors.accent,
-          surface: AppColors.secondary,
+          surface: AppColors.canvas,
         ),
-        scaffoldBackgroundColor: AppColors.secondary,
-        textTheme: GoogleFonts.interTextTheme(),
+        scaffoldBackgroundColor: AppColors.canvas,
+        fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
         useMaterial3: true,
       ),
       routerConfig: appRouter,
