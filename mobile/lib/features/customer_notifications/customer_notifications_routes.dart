@@ -1,0 +1,10 @@
+import 'package:go_router/go_router.dart';
+import 'presentation/customer_notifications_screen.dart';
+
+final List<GoRoute> customerNotificationRoutes = [
+  GoRoute(
+    path: '/notifications',
+    name: 'customer-notifications',
+    builder: (context, state) => const CustomerNotificationsScreen(),
+  ),
+];

@@ -1,0 +1,22 @@
+import 'package:go_router/go_router.dart';
+import 'presentation/customer_offers_screens.dart';
+import 'data/customer_offer_models.dart';
+
+final List<GoRoute> customerOffersRoutes = [
+  GoRoute(
+    path: '/customer/offers',
+    name: 'customer-offers',
+    builder: (context, state) => const CustomerOffersScreen(),
+  ),
+  GoRoute(
+    path: '/customer/offers/:id',
+    name: 'customer-offer-details',
+    builder: (context, state) => OfferDetailsScreen(
+      offerId: state.pathParameters['id'] ?? '',
+      offer: state.extra is CustomerOffer
+          ? state.extra! as CustomerOffer
+          : null,
+    ),
+  ),
+];
+// Customer offer routing contract stabilized for modular integration.
