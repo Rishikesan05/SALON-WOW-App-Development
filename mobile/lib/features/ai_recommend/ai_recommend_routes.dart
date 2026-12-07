@@ -18,3 +18,4 @@ final List<GoRoute> aiRecommendRoutes = [
     builder: (context, state) => const SalonDetailsScreen(),
   ),
 ];
+// 3: Add AI recommendation loading state.
