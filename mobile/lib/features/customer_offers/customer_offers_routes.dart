@@ -21,3 +21,4 @@ final List<GoRoute> customerOffersRoutes = [
 ];
 // Customer offer routing contract stabilized for modular integration.
 // 2: Add customer offer detail fallback.
+// 6: Document customer route contracts.
