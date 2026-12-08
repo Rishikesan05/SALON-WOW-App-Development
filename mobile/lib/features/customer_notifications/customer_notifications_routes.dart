@@ -8,3 +8,4 @@ final List<GoRoute> customerNotificationRoutes = [
     builder: (context, state) => const CustomerNotificationsScreen(),
   ),
 ];
+// 5: Improve notification unread badges.
