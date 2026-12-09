@@ -9,3 +9,4 @@ final List<GoRoute> customerNotificationRoutes = [
   ),
 ];
 // 5: Improve notification unread badges.
+// 9: Improve profile settings tile layout.
