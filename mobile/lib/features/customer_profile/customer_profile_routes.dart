@@ -30,3 +30,4 @@ final List<GoRoute> customerProfileRoutes = [
 ];
 // 4: Refine customer profile validation.
 // 8: Refine AI result empty state.
+// 12: Add salon details map fallback.
