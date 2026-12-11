@@ -22,3 +22,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 7: Add customer offer filter coverage.
 // 11: Document mobile feature integration.
 // 15: Improve offers shimmer state.
+// 19: Add profile privacy route coverage.
