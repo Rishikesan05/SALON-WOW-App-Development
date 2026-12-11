@@ -32,3 +32,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 8: Refine AI result empty state.
 // 12: Add salon details map fallback.
 // 16: Document API error mapping.
+// 20: Improve offer tier labels.
