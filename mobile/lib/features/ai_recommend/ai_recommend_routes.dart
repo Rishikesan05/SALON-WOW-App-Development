@@ -23,3 +23,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 11: Document mobile feature integration.
 // 15: Improve offers shimmer state.
 // 19: Add profile privacy route coverage.
+// 23: Refine notification type parsing.
