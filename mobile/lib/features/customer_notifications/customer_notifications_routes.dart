@@ -12,3 +12,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 9: Improve profile settings tile layout.
 // 13: Refine profile phone validation.
 // 17: Add notification repository coverage.
+// 21: Document final route wiring.
