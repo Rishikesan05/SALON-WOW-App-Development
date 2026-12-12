@@ -33,3 +33,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 12: Add salon details map fallback.
 // 16: Document API error mapping.
 // 20: Improve offer tier labels.
+// 24: Add profile repository payload coverage.
