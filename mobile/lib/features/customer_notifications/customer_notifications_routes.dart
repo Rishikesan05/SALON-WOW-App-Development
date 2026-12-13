@@ -13,3 +13,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 13: Refine profile phone validation.
 // 17: Add notification repository coverage.
 // 21: Document final route wiring.
+// 25: Improve AI recommendation result cards.
