@@ -24,3 +24,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 15: Improve offers shimmer state.
 // 19: Add profile privacy route coverage.
 // 23: Refine notification type parsing.
+// 27: Add salon settings parser coverage.
