@@ -26,3 +26,4 @@ final List<GoRoute> customerOffersRoutes = [
 // 14: Add saved styles provider coverage.
 // 18: Refine AI credit boundary handling.
 // 22: Add offers repository fallback coverage.
+// 26: Document customer module structure.
