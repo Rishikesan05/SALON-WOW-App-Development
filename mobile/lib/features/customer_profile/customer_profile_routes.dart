@@ -34,3 +34,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 16: Document API error mapping.
 // 20: Improve offer tier labels.
 // 24: Add profile repository payload coverage.
+// 28: Refine customer profile copy helpers.
