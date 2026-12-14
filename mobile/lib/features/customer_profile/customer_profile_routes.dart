@@ -35,3 +35,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 20: Improve offer tier labels.
 // 24: Add profile repository payload coverage.
 // 28: Refine customer profile copy helpers.
+// 32: Add profile delete account fallback.
