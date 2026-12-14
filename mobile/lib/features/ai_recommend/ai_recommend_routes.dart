@@ -25,3 +25,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 19: Add profile privacy route coverage.
 // 23: Refine notification type parsing.
 // 27: Add salon settings parser coverage.
+// 31: Document notification API actions.
