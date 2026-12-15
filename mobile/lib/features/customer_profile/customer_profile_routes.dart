@@ -36,3 +36,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 24: Add profile repository payload coverage.
 // 28: Refine customer profile copy helpers.
 // 32: Add profile delete account fallback.
+// 36: Document customer offer point calculations.
