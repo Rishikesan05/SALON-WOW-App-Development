@@ -27,3 +27,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 27: Add salon settings parser coverage.
 // 31: Document notification API actions.
 // 35: Improve AI photo preview layout.
+// 39: Improve offers refresh handling.
