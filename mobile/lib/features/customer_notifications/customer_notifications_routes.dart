@@ -16,3 +16,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 25: Improve AI recommendation result cards.
 // 29: Improve offer card presentation.
 // 33: Refine route naming consistency.
+// 37: Add profile settings state coverage.
