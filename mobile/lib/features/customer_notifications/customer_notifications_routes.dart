@@ -17,3 +17,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 29: Improve offer card presentation.
 // 33: Refine route naming consistency.
 // 37: Add profile settings state coverage.
+// 41: Document profile password update flow.
