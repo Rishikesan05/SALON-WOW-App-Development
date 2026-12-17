@@ -38,3 +38,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 32: Add profile delete account fallback.
 // 36: Document customer offer point calculations.
 // 40: Add AI face-shape parser coverage.
+// 44: Improve profile logout sheet.
