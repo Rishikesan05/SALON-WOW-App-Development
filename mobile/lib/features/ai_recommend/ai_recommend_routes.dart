@@ -28,3 +28,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 31: Document notification API actions.
 // 35: Improve AI photo preview layout.
 // 39: Improve offers refresh handling.
+// 43: Refine notification mark-all behavior.
