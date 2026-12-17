@@ -30,3 +30,4 @@ final List<GoRoute> customerOffersRoutes = [
 // 30: Add AI saved style coverage.
 // 34: Add notification empty-state coverage.
 // 38: Refine customer notification timestamps.
+// 42: Add offer detail route coverage.
