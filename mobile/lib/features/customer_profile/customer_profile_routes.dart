@@ -39,3 +39,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 36: Document customer offer point calculations.
 // 40: Add AI face-shape parser coverage.
 // 44: Improve profile logout sheet.
+// 48: Add profile edit save coverage.
