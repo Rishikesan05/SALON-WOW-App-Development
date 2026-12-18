@@ -29,3 +29,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 35: Improve AI photo preview layout.
 // 39: Improve offers refresh handling.
 // 43: Refine notification mark-all behavior.
+// 47: Refine AI credit state transitions.
