@@ -30,3 +30,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 39: Improve offers refresh handling.
 // 43: Refine notification mark-all behavior.
 // 47: Refine AI credit state transitions.
+// 51: Add notification repository error mapping.
