@@ -19,3 +19,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 37: Add profile settings state coverage.
 // 41: Document profile password update flow.
 // 45: Add AI recommendation model coverage.
+// 49: Improve customer offers search.
