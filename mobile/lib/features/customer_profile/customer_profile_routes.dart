@@ -40,3 +40,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 40: Add AI face-shape parser coverage.
 // 44: Improve profile logout sheet.
 // 48: Add profile edit save coverage.
+// 52: Refine salon details fallback.
