@@ -34,3 +34,4 @@ final List<GoRoute> customerOffersRoutes = [
 // 46: Document customer notification feed.
 // 50: Document customer profile privacy.
 // 54: Add profile model payload coverage.
+// 58: Improve profile account summary.
