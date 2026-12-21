@@ -32,3 +32,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 47: Refine AI credit state transitions.
 // 51: Add notification repository error mapping.
 // 55: Document AI service API calls.
+// 59: Add AI results save coverage.
