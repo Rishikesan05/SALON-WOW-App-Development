@@ -42,3 +42,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 48: Add profile edit save coverage.
 // 52: Refine salon details fallback.
 // 56: Refine customer route imports.
+// 60: Document offer repository API mapping.
