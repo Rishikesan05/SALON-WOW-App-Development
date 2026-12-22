@@ -22,3 +22,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 49: Improve customer offers search.
 // 53: Improve offer eligibility presentation.
 // 57: Add notification model coverage.
+// 61: Refine notification read state.
