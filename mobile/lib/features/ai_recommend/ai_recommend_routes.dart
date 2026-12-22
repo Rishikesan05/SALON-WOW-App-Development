@@ -33,3 +33,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 51: Add notification repository error mapping.
 // 55: Document AI service API calls.
 // 59: Add AI results save coverage.
+// 63: Improve AI provider boundaries.
