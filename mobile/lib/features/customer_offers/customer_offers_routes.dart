@@ -35,3 +35,4 @@ final List<GoRoute> customerOffersRoutes = [
 // 50: Document customer profile privacy.
 // 54: Add profile model payload coverage.
 // 58: Improve profile account summary.
+// 62: Add customer route test coverage.
