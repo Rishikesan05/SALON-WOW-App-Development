@@ -43,3 +43,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 52: Refine salon details fallback.
 // 56: Refine customer route imports.
 // 60: Document offer repository API mapping.
+// 64: Document profile settings behavior.
