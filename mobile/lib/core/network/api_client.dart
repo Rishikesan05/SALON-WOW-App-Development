@@ -4,9 +4,12 @@ import '../constants/api_constants.dart';
 
 /// Shared HTTP client for all API calls.
 /// Configured with base URL, timeouts, and request/response logging.
-/// JWT interceptor will be added after the Auth module is built.
+/// A bearer-token interceptor is attached once the user signs in.
 class ApiClient {
   late final Dio _dio;
+
+  /// Bearer token attached to every request once a user is signed in.
+  String? accessToken;
 
   ApiClient() {
     _dio = Dio(
@@ -30,7 +33,20 @@ class ApiClient {
       ),
     );
 
-    // TODO: Add JWT interceptor after Auth module is built
+    // Attach the JWT (if signed in) to every request
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final token = accessToken;
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+      ),
+    );
+
+    // TODO: Add refresh-token retry on 401
     // _dio.interceptors.add(InterceptorsWrapper(
     //   onRequest: (options, handler) {
     //     final token = tokenStorage.getAccessToken();
