@@ -23,13 +23,26 @@ class GetStartedScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // ─── Brand Logo ───
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/images/salon_wow_logo.png',
-                      width: 64,
-                      height: 64,
-                      fit: BoxFit.cover,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.pureBlack.withValues(alpha: 0.08),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/images/salon_wow_logo.png',
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                        semanticLabel: 'Salon WOW Logo',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -59,14 +72,17 @@ class GetStartedScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    'Book appointments and manage your salon visits with ease.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.neutralSubtext,
-                      height: 22.75 / 14,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: Text(
+                      'Book appointments and manage your salon visits with ease.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.neutralSubtext,
+                        height: 22.75 / 14,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -82,9 +98,9 @@ class GetStartedScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.pureBlack.withValues(alpha: 0.05),
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
+                              color: AppColors.pureBlack.withValues(alpha: 0.06),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
                           ],
                         ),
@@ -94,6 +110,7 @@ class GetStartedScreen extends StatelessWidget {
                             backgroundColor: AppColors.pureBlack,
                             foregroundColor: Colors.white,
                             elevation: 0,
+                            enabledMouseCursor: SystemMouseCursors.click,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -122,9 +139,9 @@ class GetStartedScreen extends StatelessWidget {
                   const SizedBox(height: 18),
 
                   // ─── Returning User Text ("Already have an account? Log in") ───
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Already have an account? ',
@@ -135,18 +152,24 @@ class GetStartedScreen extends StatelessWidget {
                           height: 20 / 14,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () => context.push('/login'),
-                        child: Text(
-                          'Log in',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                            height: 20 / 14,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.goldMuted,
-                            decorationThickness: 1.2,
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => context.push('/login'),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Text(
+                              'Log in',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                                height: 20 / 14,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColors.goldMuted,
+                                decorationThickness: 1.2,
+                              ),
+                            ),
                           ),
                         ),
                       ),
