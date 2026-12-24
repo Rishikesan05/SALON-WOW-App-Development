@@ -1,6 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/data/auth_models.dart';
+import '../../features/auth/presentation/account_created_screen.dart';
+import '../../features/auth/presentation/account_not_found_screen.dart';
+import '../../features/auth/presentation/create_new_password_screen.dart';
+import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/password_updated_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/verify_phone_screen.dart';
+import '../../features/auth/presentation/verify_reset_screen.dart';
+import '../../features/home/presentation/customer_home_screen.dart';
 import '../../features/onboarding/presentation/auth_choice_screen.dart';
 import '../../features/onboarding/presentation/get_started_screen.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
@@ -33,10 +43,17 @@ CustomTransitionPage<void> _buildFadePage({
 ///   /get-started    - Getting Started screen (Screen 02)
 ///   /auth-choice    - Auth Choice screen (Screen 03)
 ///   /login          - Login & Login Error screen (Screens 04–05)
-///
-/// Screens 06–15 and downstream customer/admin routes will be wired here next.
-final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
+///   /account-not-found - Account Not Found (Screen 06)
+///   /register          - Create account (Screen 07)
+///   /verify-phone      - Verify phone number (Screen 08, needs RegisterDraft)
+///   /account-created   - Account Created (Screen 09)
+///   /forgot-password   - Forgot password (Screen 10)
+///   /verify-reset      - Verify reset code (Screens 11-12, needs identifier)
+///   /create-new-password - Create new password (Screen 13, needs identifier)
+///   /password-updated  - Password updated (Screen 14)
+///   /home              - Customer Home (Screen 15)
+GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
+  initialLocation: initialLocation,
   debugLogDiagnostics: true,
   routes: [
     GoRoute(
@@ -71,5 +88,85 @@ final GoRouter appRouter = GoRouter(
         child: const LoginScreen(),
       ),
     ),
+    GoRoute(
+      path: '/account-not-found',
+      name: 'account-not-found',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const AccountNotFoundScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/register',
+      name: 'register',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const RegisterScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/verify-phone',
+      name: 'verify-phone',
+      redirect: (context, state) =>
+          state.extra is RegisterDraft ? null : '/register',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: VerifyPhoneScreen(draft: state.extra! as RegisterDraft),
+      ),
+    ),
+    GoRoute(
+      path: '/account-created',
+      name: 'account-created',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const AccountCreatedScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/forgot-password',
+      name: 'forgot-password',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const ForgotPasswordScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/verify-reset',
+      name: 'verify-reset',
+      redirect: (context, state) =>
+          state.extra is String ? null : '/forgot-password',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: VerifyResetScreen(identifier: state.extra! as String),
+      ),
+    ),
+    GoRoute(
+      path: '/create-new-password',
+      name: 'create-new-password',
+      redirect: (context, state) =>
+          state.extra is String ? null : '/forgot-password',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: CreateNewPasswordScreen(identifier: state.extra! as String),
+      ),
+    ),
+    GoRoute(
+      path: '/password-updated',
+      name: 'password-updated',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const PasswordUpdatedScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/home',
+      name: 'home',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const CustomerHomeScreen(),
+      ),
+    ),
   ],
 );
+
+final GoRouter appRouter = createAppRouter();

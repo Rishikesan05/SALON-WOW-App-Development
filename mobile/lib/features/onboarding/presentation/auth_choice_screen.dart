@@ -11,26 +11,7 @@ class AuthChoiceScreen extends StatelessWidget {
   const AuthChoiceScreen({super.key});
 
   void _handleCreateAccountTap(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          content: Text(
-            'Account registration is coming soon.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      );
+    context.push('/register');
   }
 
   @override

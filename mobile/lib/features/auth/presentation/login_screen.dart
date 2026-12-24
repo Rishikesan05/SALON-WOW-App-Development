@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/validators.dart';
 import '../../onboarding/presentation/widgets/arrow_right_icon.dart';
+import '../application/auth_providers.dart';
+import '../data/auth_models.dart';
 
 /// Screen 04 (Login) and Screen 05 (Login Error) matching Figma frames
 /// `10:162` and `12:213`.
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
   bool _showGlobalError = false;
+  bool _isSubmitting = false;
+  String _globalMessage = 'Check your credentials and try again';
   String? _identifierError;
   String? _passwordError;
 
@@ -37,7 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return RegExp(r'^\d{9,15}$').hasMatch(digitsOnly);
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
+    if (_isSubmitting) return;
     final identifier = _identifierController.text;
     final password = _passwordController.text;
 
@@ -51,15 +59,37 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordError =
           validPassword ? null : 'Incorrect email/phone number or password.';
       _showGlobalError = !validIdentifier || !validPassword;
+      _globalMessage = 'Check your credentials and try again';
     });
+    if (!validIdentifier || !validPassword) return;
 
-    if (validIdentifier && validPassword) {
-      // Screens 06-15 (including 15 Customer Home) are not wired yet.
-      FocusScope.of(context).unfocus();
+    FocusScope.of(context).unfocus();
+    setState(() => _isSubmitting = true);
+    try {
+      final session = await ref.read(authRepositoryProvider).login(
+            identifier: Validators.normalizeIdentifier(identifier),
+            password: password,
+          );
+      ref.read(sessionProvider.notifier).setSession(session);
+      if (!mounted) return;
+      context.go('/home');
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      if (e.type == AuthFailureType.accountNotFound) {
+        context.push('/account-not-found');
+        return;
+      }
       setState(() {
-        _passwordError = 'Incorrect email/phone number or password.';
         _showGlobalError = true;
+        if (e.type == AuthFailureType.network ||
+            e.type == AuthFailureType.unknown) {
+          _globalMessage = e.message;
+        } else {
+          _passwordError = 'Incorrect email/phone number or password.';
+        }
       });
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -139,7 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Check your credentials and try again',
+                              _globalMessage,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -211,7 +241,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       if (_passwordError != null)
-                        IgnorePointer(
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => context.push('/forgot-password'),
                           child: Text(
                             'Forgot password?',
                             style: GoogleFonts.plusJakartaSans(
@@ -258,7 +290,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: IgnorePointer(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => context.push('/forgot-password'),
                         child: Text(
                           'Forgot password?',
                           style: GoogleFonts.plusJakartaSans(
@@ -297,7 +331,17 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const ArrowRightIcon(),
+                            if (_isSubmitting)
+                              const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            else
+                              const ArrowRightIcon(),
                           ],
                         ),
                       ),
@@ -305,8 +349,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  // ─── Footer Link (non-clickable until Screen 07 Sign Up is built) ───
-                  IgnorePointer(
+                  // ─── Footer Link ───
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context.push('/register'),
                     child: Wrap(
                       alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,

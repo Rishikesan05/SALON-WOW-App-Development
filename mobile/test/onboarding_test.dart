@@ -1,41 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:salon_wow/core/router/app_router.dart';
 import 'package:salon_wow/features/auth/presentation/login_screen.dart';
-import 'package:salon_wow/features/onboarding/presentation/auth_choice_screen.dart';
-import 'package:salon_wow/features/onboarding/presentation/get_started_screen.dart';
-import 'package:salon_wow/features/onboarding/presentation/splash_screen.dart';
 
-GoRouter _createTestRouter({String initialLocation = '/'}) {
-  return GoRouter(
-    initialLocation: initialLocation,
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: '/get-started',
-        builder: (context, state) => const GetStartedScreen(),
-      ),
-      GoRoute(
-        path: '/auth-choice',
-        builder: (context, state) => const AuthChoiceScreen(),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-    ],
-  );
-}
+GoRouter _createTestRouter({String initialLocation = '/'}) =>
+    createAppRouter(initialLocation: initialLocation);
 
 void main() {
   testWidgets(
     'Screen 01 SplashScreen displays brand tagline, footer, and navigates to GetStartedScreen',
     (WidgetTester tester) async {
       final router = _createTestRouter(initialLocation: '/');
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+      );
 
       expect(find.text('Unlock your best look'), findsOneWidget);
       expect(find.text('SALON WOW'), findsOneWidget);
@@ -53,7 +33,9 @@ void main() {
     'Screen 02 GetStartedScreen renders copy and CTA navigates to AuthChoiceScreen',
     (WidgetTester tester) async {
       final router = _createTestRouter(initialLocation: '/get-started');
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+      );
 
       expect(find.text('WELCOME TO SALON WOW'), findsOneWidget);
       expect(find.text('Unlock your\nbest look'), findsOneWidget);
@@ -72,7 +54,9 @@ void main() {
     'Screen 03 AuthChoiceScreen renders location pill, actions, and navigates to LoginScreen',
     (WidgetTester tester) async {
       final router = _createTestRouter(initialLocation: '/auth-choice');
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+      );
 
       expect(find.text('PAMBAHINNA'), findsOneWidget);
       expect(find.text('Welcome to Salon WOW'), findsOneWidget);
@@ -80,11 +64,13 @@ void main() {
       expect(find.text('Create account'), findsOneWidget);
 
       await tester.tap(find.text('Create account'));
-      await tester.pump();
-      expect(
-        find.text('Account registration is coming soon.'),
-        findsOneWidget,
-      );
+      await tester.pumpAndSettle();
+      expect(find.text('Create an account to book your appointments'),
+          findsOneWidget);
+      expect(find.text('Full name'), findsOneWidget);
+
+      router.go('/auth-choice');
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
@@ -96,7 +82,9 @@ void main() {
   testWidgets(
     'LoginScreen renders fields and validates empty submission without overflow',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: LoginScreen())),
+      );
 
       expect(find.text('Welcome back'), findsOneWidget);
       expect(find.text('Email or phone number'), findsOneWidget);
