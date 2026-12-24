@@ -2,34 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:salon_wow/core/router/app_router.dart';
 import 'package:salon_wow/features/auth/presentation/login_screen.dart';
-import 'package:salon_wow/features/onboarding/presentation/auth_choice_screen.dart';
-import 'package:salon_wow/features/onboarding/presentation/get_started_screen.dart';
-import 'package:salon_wow/features/onboarding/presentation/splash_screen.dart';
 
-GoRouter _createTestRouter({String initialLocation = '/'}) {
-  return GoRouter(
-    initialLocation: initialLocation,
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: '/get-started',
-        builder: (context, state) => const GetStartedScreen(),
-      ),
-      GoRoute(
-        path: '/auth-choice',
-        builder: (context, state) => const AuthChoiceScreen(),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-    ],
-  );
-}
+GoRouter _createTestRouter({String initialLocation = '/'}) =>
+    createAppRouter(initialLocation: initialLocation);
 
 void main() {
   testWidgets(
@@ -87,11 +64,13 @@ void main() {
       expect(find.text('Create account'), findsOneWidget);
 
       await tester.tap(find.text('Create account'));
-      await tester.pump();
-      expect(
-        find.text('Account registration is coming soon.'),
-        findsOneWidget,
-      );
+      await tester.pumpAndSettle();
+      expect(find.text('Create an account to book your appointments'),
+          findsOneWidget);
+      expect(find.text('Full name'), findsOneWidget);
+
+      router.go('/auth-choice');
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
