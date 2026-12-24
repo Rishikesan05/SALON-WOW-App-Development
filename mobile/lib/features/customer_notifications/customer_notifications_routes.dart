@@ -24,3 +24,4 @@ final List<GoRoute> customerNotificationRoutes = [
 // 57: Add notification model coverage.
 // 61: Refine notification read state.
 // 65: Add profile route coverage.
+// 69: Document customer module tests.
