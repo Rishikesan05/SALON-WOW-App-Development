@@ -1,8 +1,30 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/onboarding/presentation/auth_choice_screen.dart';
 import '../../features/onboarding/presentation/get_started_screen.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
+
+CustomTransitionPage<void> _buildFadePage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 220),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        ),
+        child: child,
+      );
+    },
+    child: child,
+  );
+}
 
 /// Application router configuration.
 ///
@@ -20,22 +42,34 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/',
       name: 'splash',
-      builder: (context, state) => const SplashScreen(),
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const SplashScreen(),
+      ),
     ),
     GoRoute(
       path: '/get-started',
       name: 'get-started',
-      builder: (context, state) => const GetStartedScreen(),
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const GetStartedScreen(),
+      ),
     ),
     GoRoute(
       path: '/auth-choice',
       name: 'auth-choice',
-      builder: (context, state) => const AuthChoiceScreen(),
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const AuthChoiceScreen(),
+      ),
     ),
     GoRoute(
       path: '/login',
       name: 'login',
-      builder: (context, state) => const LoginScreen(),
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const LoginScreen(),
+      ),
     ),
   ],
 );
