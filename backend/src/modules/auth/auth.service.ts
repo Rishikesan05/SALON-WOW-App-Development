@@ -61,7 +61,7 @@ export class AuthService {
     const user = await this.findByPhoneOrEmail(identifier);
 
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new NotFoundException('Account not found');
     }
 
     const passwordValid = await bcrypt.compare(dto.password, user.password_hash);
