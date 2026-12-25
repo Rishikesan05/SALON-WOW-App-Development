@@ -93,6 +93,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Widget _buildForgotPasswordAction() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push('/forgot-password'),
+        child: Text(
+          'Forgot password?',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+            height: 20 / 15,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -111,13 +130,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     padding: const EdgeInsets.only(top: 16, bottom: 24),
                     child: Column(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Image.asset(
-                            'assets/images/salon_wow_logo.png',
-                            width: 96,
-                            height: 96,
-                            fit: BoxFit.cover,
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    AppColors.pureBlack.withValues(alpha: 0.08),
+                                blurRadius: 14,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.asset(
+                              'assets/images/salon_wow_logo.png',
+                              width: 96,
+                              height: 96,
+                              fit: BoxFit.cover,
+                              semanticLabel: 'Salon WOW Logo',
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -240,20 +273,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           height: 18 / 14,
                         ),
                       ),
-                      if (_passwordError != null)
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => context.push('/forgot-password'),
-                          child: Text(
-                            'Forgot password?',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                              height: 20 / 15,
-                            ),
-                          ),
-                        ),
+                      if (_passwordError != null) _buildForgotPasswordAction(),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -273,6 +293,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
                       },
+                      tooltip:
+                          _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined
@@ -290,19 +312,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => context.push('/forgot-password'),
-                        child: Text(
-                          'Forgot password?',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                            height: 20 / 15,
-                          ),
-                        ),
-                      ),
+                      child: _buildForgotPasswordAction(),
                     ),
                   ],
                   const SizedBox(height: 24),
@@ -314,7 +324,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     elevation: 1,
                     shadowColor: AppColors.pureBlack.withValues(alpha: 0.05),
                     child: InkWell(
-                      onTap: _handleSubmit,
+                      onTap: _isSubmitting ? null : _handleSubmit,
+                      mouseCursor: _isSubmitting
+                          ? SystemMouseCursors.basic
+                          : SystemMouseCursors.click,
                       borderRadius: BorderRadius.circular(8),
                       child: SizedBox(
                         height: 50,
@@ -350,35 +363,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 32),
 
                   // ─── Footer Link ───
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push('/register'),
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          "Don't have an account?  ",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.neutralSubtext,
-                            height: 20 / 14,
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.push('/register'),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            'Don\'t have an account?  ',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.neutralSubtext,
+                              height: 20 / 14,
+                            ),
                           ),
-                        ),
-                        Text(
-                          'Create account',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                            height: 18 / 14,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.textPrimary,
-                            decorationThickness: 2,
+                          Text(
+                            'Create account',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                              height: 18 / 14,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.textPrimary,
+                              decorationThickness: 2,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -421,9 +437,10 @@ class _LoginInputBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: hasError
-            ? Border.all(color: AppColors.errorMaterial, width: 1)
-            : null,
+        border: Border.all(
+          color: hasError ? AppColors.errorMaterial : AppColors.divider,
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
