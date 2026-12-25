@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import 'widgets/auth_widgets.dart';
 
@@ -49,14 +50,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const AuthHeading(
             title: 'Forgot password?',
             subtitle:
-                "Enter your email or phone number and we'll send a code to reset your password.",
+                'Enter your email or phone number and we\'ll send a code to reset your password.',
             titleSize: 26,
+            subtitleMaxWidth: 315,
           ),
           const SizedBox(height: 32),
           AuthTextField(
             label: 'Email or phone number',
             controller: _identifierController,
             hintText: 'e.g. +94 77 123 4567 or name@gmail.com',
+            prefixIcon: Icons.mail_outline_rounded,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             hasError: _error != null,
@@ -64,6 +67,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);
             },
+            suffix: _error != null
+                ? const Padding(
+                    padding: EdgeInsets.only(right: 12),
+                    child: Icon(
+                      Icons.error_outline_rounded,
+                      size: 18,
+                      color: AppColors.errorMaterial,
+                    ),
+                  )
+                : null,
           ),
           if (_error != null) ...[
             const SizedBox(height: 6),
