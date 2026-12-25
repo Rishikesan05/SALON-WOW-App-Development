@@ -14,12 +14,14 @@ class AccountNotFoundScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(child: AuthLogo(size: 96)),
-          const SizedBox(height: 40),
+          const Center(child: AuthLogo(size: 88)),
+          const SizedBox(height: 36),
           const AuthHeading(
             title: 'Account not found',
             subtitle:
-                "We couldn't find an account with those details. Try again or register.",
+                'We couldn\'t find an account with those details. Try again or register.',
+            titleSize: 26,
+            subtitleMaxWidth: 300,
           ),
           const SizedBox(height: 32),
           AuthPrimaryButton(
@@ -30,7 +32,13 @@ class AccountNotFoundScreen extends StatelessWidget {
           AuthSecondaryButton(
             label: 'Try again',
             icon: Icons.refresh_rounded,
-            onPressed: () => context.go('/login'),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/login');
+              }
+            },
           ),
         ],
       ),
