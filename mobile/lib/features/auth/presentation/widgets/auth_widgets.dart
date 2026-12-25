@@ -51,7 +51,7 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-/// Black rounded logo tile with an optional round badge (e.g. check mark).
+/// Black rounded logo tile with soft Figma elevation and an optional round badge.
 class AuthLogo extends StatelessWidget {
   final double size;
   final Widget? badge;
@@ -60,23 +60,37 @@ class AuthLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.2),
-      child: Image.asset(
-        'assets/images/salon_wow_logo.png',
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+    final radius = BorderRadius.circular(size * 0.2);
+    final logo = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.pureBlack.withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.asset(
+          'assets/images/salon_wow_logo.png',
           width: size,
           height: size,
-          color: AppColors.pureBlack,
-          alignment: Alignment.center,
-          child: Text(
-            'WOW',
-            style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
+          fit: BoxFit.cover,
+          semanticLabel: 'Salon WOW Logo',
+          errorBuilder: (_, __, ___) => Container(
+            width: size,
+            height: size,
+            color: AppColors.pureBlack,
+            alignment: Alignment.center,
+            child: Text(
+              'WOW',
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -111,7 +125,14 @@ class AuthCheckBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(color: Colors.white, width: 2.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: const Icon(Icons.check_rounded, size: 18, color: Colors.white),
     );
@@ -122,12 +143,14 @@ class AuthHeading extends StatelessWidget {
   final String title;
   final String? subtitle;
   final double titleSize;
+  final double subtitleMaxWidth;
 
   const AuthHeading({
     super.key,
     required this.title,
     this.subtitle,
     this.titleSize = 28,
+    this.subtitleMaxWidth = 320,
   });
 
   @override
@@ -147,14 +170,17 @@ class AuthHeading extends StatelessWidget {
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 8),
-          Text(
-            subtitle!,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              color: AppColors.neutralSubtext,
-              height: 1.5,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: subtitleMaxWidth),
+            child: Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: AppColors.neutralSubtext,
+                height: 1.5,
+              ),
             ),
           ),
         ],
@@ -187,6 +213,8 @@ class AuthPrimaryButton extends StatelessWidget {
       shadowColor: AppColors.pureBlack.withValues(alpha: 0.15),
       child: InkWell(
         onTap: loading ? null : onPressed,
+        mouseCursor:
+            loading ? SystemMouseCursors.basic : SystemMouseCursors.click,
         borderRadius: BorderRadius.circular(12),
         child: SizedBox(
           height: 52,
@@ -244,6 +272,7 @@ class AuthSecondaryButton extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onPressed,
+        mouseCursor: SystemMouseCursors.click,
         borderRadius: BorderRadius.circular(12),
         child: SizedBox(
           height: 52,
@@ -270,7 +299,7 @@ class AuthSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Field label + white rounded input (matches the login input styling).
+/// Field label + white rounded input (matches the Figma auth input styling).
 class AuthTextField extends StatelessWidget {
   final String? label;
   final TextEditingController controller;
@@ -322,12 +351,13 @@ class AuthTextField extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: hasError
-                ? Border.all(color: AppColors.errorMaterial, width: 1)
-                : null,
+            border: Border.all(
+              color: hasError ? AppColors.errorMaterial : AppColors.divider,
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: Colors.black.withValues(alpha: 0.04),
                 blurRadius: 2,
                 offset: const Offset(0, 1),
               ),
@@ -338,7 +368,11 @@ class AuthTextField extends StatelessWidget {
               if (prefixIcon != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 16),
-                  child: Icon(prefixIcon, size: 20, color: AppColors.neutralSubtext),
+                  child: Icon(
+                    prefixIcon,
+                    size: 20,
+                    color: AppColors.neutralSubtext,
+                  ),
                 ),
               if (prefix != null) prefix!,
               Expanded(
@@ -392,6 +426,7 @@ class PasswordVisibilityToggle extends StatelessWidget {
     return IconButton(
       onPressed: onToggle,
       splashRadius: 20,
+      tooltip: obscured ? 'Show password' : 'Hide password',
       icon: Icon(
         obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
         size: 20,
@@ -406,7 +441,11 @@ class AuthErrorText extends StatelessWidget {
   final String message;
   final bool centered;
 
-  const AuthErrorText({super.key, required this.message, this.centered = false});
+  const AuthErrorText({
+    super.key,
+    required this.message,
+    this.centered = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -414,8 +453,11 @@ class AuthErrorText extends StatelessWidget {
       mainAxisAlignment:
           centered ? MainAxisAlignment.center : MainAxisAlignment.start,
       children: [
-        const Icon(Icons.error_outline_rounded,
-            size: 16, color: AppColors.errorMaterial),
+        const Icon(
+          Icons.error_outline_rounded,
+          size: 16,
+          color: AppColors.errorMaterial,
+        ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
@@ -458,19 +500,22 @@ class AuthFooterLink extends StatelessWidget {
             color: AppColors.neutralSubtext,
           ),
         ),
-        GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              action,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-                decoration: TextDecoration.underline,
-                decorationColor: AppColors.textPrimary,
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                action,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                  decoration: TextDecoration.underline,
+                  decorationColor: AppColors.textPrimary,
+                ),
               ),
             ),
           ),
