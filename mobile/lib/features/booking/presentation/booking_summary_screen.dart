@@ -10,7 +10,7 @@ import '../../onboarding/presentation/widgets/arrow_right_icon.dart';
 import '../../services/presentation/widgets/service_card.dart';
 import '../application/booking_providers.dart';
 import '../data/booking_models.dart';
-import 'select_date_time_screen.dart';
+import 'widgets/selected_service_header_card.dart';
 
 /// Screen 23: Booking Summary review & confirmation screen matching Figma.
 class BookingSummaryScreen extends ConsumerStatefulWidget {
