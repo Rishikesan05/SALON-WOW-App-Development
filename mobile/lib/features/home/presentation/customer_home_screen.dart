@@ -40,6 +40,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       context.push('/services');
       return;
     }
+    if (i == 3) {
+      context.push('/bookings');
+      return;
+    }
     if (i == 4) {
       _showProfileSheet();
       return;
@@ -122,7 +126,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     HomeGreeting(user: user),
                     const SizedBox(height: 16),
                     BookAppointmentButton(
-                      onPressed: () => _soon('Booking'),
+                      onPressed: () => context.push('/services'),
                     ),
                     const SizedBox(height: 16),
                     AiRecommendationCard(
@@ -136,7 +140,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     ),
                     const SizedBox(height: 12),
                     UpcomingAppointmentCard(
-                      onViewDetails: () => _soon('Appointment details'),
+                      onViewDetails: () => context.push('/bookings'),
                     ),
                     const SizedBox(height: 24),
                     HomeSectionHeader(
@@ -145,7 +149,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                       onAction: () => context.push('/services'),
                     ),
                     const SizedBox(height: 12),
-                    PopularServicesList(onAdd: () => _soon('Booking')),
+                    PopularServicesList(
+                      onAdd: () => context.push('/services'),
+                    ),
                     const SizedBox(height: 24),
                     const HomeSectionHeader(
                       title: 'Special Offers',
