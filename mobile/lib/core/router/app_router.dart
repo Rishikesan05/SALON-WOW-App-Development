@@ -8,6 +8,7 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/password_updated_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/verify_code_error_screen.dart';
 import '../../features/auth/presentation/verify_phone_screen.dart';
 import '../../features/auth/presentation/verify_reset_screen.dart';
 import '../../features/home/presentation/customer_home_screen.dart';
@@ -40,20 +41,21 @@ CustomTransitionPage<void> _buildFadePage({
 /// Application router configuration.
 ///
 /// Route naming convention:
-///   /               - Splash screen (Screen 01)
-///   /get-started    - Getting Started screen (Screen 02)
-///   /auth-choice    - Auth Choice screen (Screen 03)
-///   /login          - Login & Login Error screen (Screens 04–05)
-///   /account-not-found - Account Not Found (Screen 06)
-///   /register          - Create account (Screen 07)
-///   /verify-phone      - Verify phone number (Screen 08, needs RegisterDraft)
-///   /account-created   - Account Created (Screen 09)
-///   /forgot-password   - Forgot password (Screen 10)
-///   /verify-reset      - Verify reset code (Screens 11-12, needs identifier)
+///   /                    - Splash screen (Screen 01)
+///   /get-started         - Getting Started screen (Screen 02)
+///   /auth-choice         - Auth Choice screen (Screen 03)
+///   /login               - Login & Login Error screen (Screens 04–05)
+///   /account-not-found   - Account Not Found (Screen 06)
+///   /register            - Create account (Screen 07)
+///   /verify-phone        - Verify phone number (Screen 08, needs RegisterDraft)
+///   /account-created     - Account Created (Screen 09)
+///   /forgot-password     - Forgot password (Screen 10)
+///   /verify-reset        - Verify reset code (Screens 11-12, needs identifier)
+///   /verify-reset-error  - Verify code invalid OTP error state (Screen 12)
 ///   /create-new-password - Create new password (Screen 13, needs identifier)
-///   /password-updated  - Password updated (Screen 14)
-///   /home              - Customer Home (Screen 15)
-///   /services          - Customer Services
+///   /password-updated    - Password updated (Screen 14)
+///   /home                - Customer Home (Screen 15)
+///   /services            - Customer Services
 GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
   debugLogDiagnostics: true,
@@ -141,6 +143,19 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
         state: state,
         child: VerifyResetScreen(identifier: state.extra! as String),
       ),
+    ),
+    GoRoute(
+      path: '/verify-reset-error',
+      name: 'verify-reset-error',
+      pageBuilder: (context, state) {
+        final identifier = state.extra is String
+            ? state.extra! as String
+            : (state.uri.queryParameters['identifier'] ?? '+94771234567');
+        return _buildFadePage(
+          state: state,
+          child: VerifyCodeErrorScreen(identifier: identifier),
+        );
+      },
     ),
     GoRoute(
       path: '/create-new-password',

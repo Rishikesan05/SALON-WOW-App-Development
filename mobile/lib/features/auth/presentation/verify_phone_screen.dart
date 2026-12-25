@@ -90,34 +90,53 @@ class _VerifyPhoneScreenState extends ConsumerState<VerifyPhoneScreen> {
           ),
           const SizedBox(height: 12),
           Center(
-            child: GestureDetector(
-              onTap: () => context.pop(),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.divider),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.lock_outline_rounded,
-                        size: 16, color: AppColors.accent),
-                    const SizedBox(width: 8),
-                    Text(
-                      Validators.formatLkPhone(widget.draft.phone),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/register');
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6EFE2),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: 0.25),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.edit_outlined,
-                        size: 16, color: AppColors.accent),
-                  ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.smartphone_rounded,
+                        size: 16,
+                        color: AppColors.goldMuted,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        Validators.formatLkPhone(widget.draft.phone),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.edit_outlined,
+                        size: 15,
+                        color: AppColors.accent,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -143,7 +162,7 @@ class _VerifyPhoneScreenState extends ConsumerState<VerifyPhoneScreen> {
           const SizedBox(height: 24),
           Center(
             child: Text(
-              "Didn't receive the code?",
+              'Didn\'t receive the code?',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 color: AppColors.neutralSubtext,

@@ -155,8 +155,10 @@ void main() {
 
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
-    expect(find.text('Create an account to book your appointments'),
-        findsOneWidget);
+    expect(
+      find.text('Create an account to book your appointments'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Login with wrong password shows credential error',
@@ -175,8 +177,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Check your credentials and try again'), findsOneWidget);
-    expect(find.text('Incorrect email/phone number or password.'),
-        findsOneWidget);
+    expect(
+      find.text('Incorrect email/phone number or password.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Register validates fields before continuing', (tester) async {
@@ -186,11 +190,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Please enter your full name.'), findsOneWidget);
-    expect(find.text('Enter a valid Sri Lankan mobile number (9 digits).'),
-        findsOneWidget);
+    expect(
+      find.text('Enter a valid Sri Lankan mobile number (9 digits).'),
+      findsOneWidget,
+    );
     expect(find.text('Only @gmail.com addresses are allowed.'), findsOneWidget);
-    expect(find.text('Password must be at least 8 characters.'),
-        findsOneWidget);
+    expect(
+      find.text('Password must be at least 8 characters.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -277,8 +285,10 @@ void main() {
     await tester.enterText(fields.at(1), 'abc');
     await tester.tap(find.byType(AuthPrimaryButton));
     await tester.pumpAndSettle();
-    expect(find.text('Use at least 8 characters with a number or symbol.'),
-        findsOneWidget);
+    expect(
+      find.text('Use at least 8 characters with a number or symbol.'),
+      findsOneWidget,
+    );
 
     await tester.enterText(fields.at(0), 'Wow@12345');
     await tester.enterText(fields.at(1), 'Wow@54321');
@@ -299,4 +309,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
   });
+
+  testWidgets(
+    'Screen 12 VerifyCodeErrorScreen route renders invalid OTP state and recovers via Try again',
+    (tester) async {
+      await _pumpApp(
+        tester,
+        _FakeAuthRepository(),
+        location: '/verify-reset-error',
+      );
+
+      expect(find.text('Verify code'), findsOneWidget);
+      expect(find.text('Incorrect code. Please try again.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Resend code'), findsOneWidget);
+
+      await tester.tap(find.byType(AuthPrimaryButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Verify your account'), findsOneWidget);
+    },
+  );
 }

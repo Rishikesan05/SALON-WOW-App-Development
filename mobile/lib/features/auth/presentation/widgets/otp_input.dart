@@ -8,7 +8,8 @@ import '../../../../core/constants/app_colors.dart';
 const String kDemoOtpCode = '123456';
 
 /// Six-box one-time-code input. A single invisible [TextField] captures the
-/// digits (so paste / autofill keep working) while six boxes render them.
+/// digits (so paste / autofill keep working) while six Figma-styled boxes
+/// render them.
 class OtpInput extends StatefulWidget {
   final TextEditingController controller;
   final bool hasError;
@@ -31,24 +32,36 @@ class OtpInput extends StatefulWidget {
 
 class _OtpInputState extends State<OtpInput> {
   final FocusNode _focusNode = FocusNode();
+  late String _lastText;
 
   @override
   void initState() {
     super.initState();
+    _lastText = widget.controller.text;
     widget.controller.addListener(_onTextChanged);
-    _focusNode.addListener(() => setState(() {}));
+    _focusNode.addListener(_onFocusChanged);
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_onTextChanged);
+    _focusNode.removeListener(_onFocusChanged);
     _focusNode.dispose();
     super.dispose();
   }
 
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
   void _onTextChanged() {
-    setState(() {});
     final text = widget.controller.text;
+    if (text == _lastText) {
+      if (mounted) setState(() {});
+      return;
+    }
+    _lastText = text;
+    if (mounted) setState(() {});
     widget.onChanged?.call(text);
     if (text.length == widget.length) widget.onCompleted?.call(text);
   }
@@ -57,7 +70,7 @@ class _OtpInputState extends State<OtpInput> {
   Widget build(BuildContext context) {
     final text = widget.controller.text;
     return SizedBox(
-      height: 56,
+      height: 54,
       child: Stack(
         children: [
           Row(
@@ -65,7 +78,10 @@ class _OtpInputState extends State<OtpInput> {
             children: List.generate(widget.length, (i) {
               final hasDigit = i < text.length;
               final isActive = _focusNode.hasFocus &&
-                  i == (text.length >= widget.length ? widget.length - 1 : text.length);
+                  i ==
+                      (text.length >= widget.length
+                          ? widget.length - 1
+                          : text.length);
               return _OtpBox(
                 digit: hasDigit ? text[i] : null,
                 active: isActive,
@@ -108,7 +124,7 @@ class _OtpBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = hasError
+    final borderColor = hasError
         ? AppColors.errorMaterial
         : active
             ? AppColors.pureBlack
@@ -116,23 +132,31 @@ class _OtpBox extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       width: 46,
-      height: 56,
+      height: 54,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: hasError ? const Color(0xFFFFF4F4) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: active || hasError ? 1.5 : 1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: borderColor,
+          width: active || hasError ? 1.5 : 1,
+        ),
+        boxShadow: active && !hasError
+            ? [
+                BoxShadow(
+                  color: AppColors.pureBlack.withValues(alpha: 0.06),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: Text(
-        digit ?? '·',
+        digit ?? '',
         style: GoogleFonts.plusJakartaSans(
-          fontSize: digit == null ? 20 : 22,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: digit == null
-              ? AppColors.dotGray
-              : hasError
-                  ? AppColors.errorMaterial
-                  : AppColors.textPrimary,
+          color: hasError ? AppColors.errorMaterial : AppColors.textPrimary,
         ),
       ),
     );
