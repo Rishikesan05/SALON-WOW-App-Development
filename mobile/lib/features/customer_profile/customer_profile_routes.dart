@@ -46,3 +46,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 64: Document profile settings behavior.
 // 68: Add AI repository error coverage.
 // 72: Improve saved styles presentation.
+// 76: Improve salon details cards.
