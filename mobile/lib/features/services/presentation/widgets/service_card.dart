@@ -24,12 +24,14 @@ class ServiceCard extends StatelessWidget {
   final SalonService service;
   final VoidCallback? onTap;
   final VoidCallback? onAdd;
+  final bool isSelected;
 
   const ServiceCard({
     super.key,
     required this.service,
     this.onTap,
     this.onAdd,
+    this.isSelected = false,
   });
 
   @override
@@ -179,18 +181,39 @@ class ServiceCard extends StatelessWidget {
                               button: true,
                               label: 'Add ${service.name}',
                               child: Material(
-                                color: AppColors.secondary,
-                                shape: const CircleBorder(),
+                                color: isSelected
+                                    ? AppColors.goldMuted
+                                    : AppColors.pureBlack,
+                                borderRadius: BorderRadius.circular(20),
                                 child: InkWell(
+                                  key: Key('book_service_${service.serviceId}'),
                                   onTap: onAdd,
-                                  customBorder: const CircleBorder(),
-                                  child: const SizedBox(
-                                    width: 32,
-                                    height: 32,
-                                    child: Icon(
-                                      Icons.add_rounded,
-                                      size: 20,
-                                      color: AppColors.textPrimary,
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 7,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          isSelected
+                                              ? Icons.check_rounded
+                                              : Icons.add_rounded,
+                                          size: 15,
+                                          color: Colors.white,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          isSelected ? 'Selected' : 'Book',
+                                          style: AppTextStyles.caption.copyWith(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
