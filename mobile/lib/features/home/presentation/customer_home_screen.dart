@@ -36,6 +36,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   void _onTab(int i) {
     if (i == 0) return;
+    if (i == 1) {
+      context.push('/services');
+      return;
+    }
     if (i == 4) {
       _showProfileSheet();
       return;
@@ -138,7 +142,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     HomeSectionHeader(
                       title: 'Popular Services',
                       action: 'See all',
-                      onAction: () => _soon('Services'),
+                      onAction: () => context.push('/services'),
                     ),
                     const SizedBox(height: 12),
                     PopularServicesList(onAdd: () => _soon('Booking')),
