@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/validators.dart';
+import '../../onboarding/presentation/widgets/arrow_right_icon.dart';
 import 'widgets/auth_widgets.dart';
 import 'widgets/otp_input.dart';
 
@@ -14,8 +15,15 @@ import 'widgets/otp_input.dart';
 class VerifyResetScreen extends StatefulWidget {
   /// Email (lower-case) or phone (+94XXXXXXXXX) the code was "sent" to.
   final String identifier;
+  final String? initialCode;
+  final String? initialError;
 
-  const VerifyResetScreen({super.key, required this.identifier});
+  const VerifyResetScreen({
+    super.key,
+    required this.identifier,
+    this.initialCode,
+    this.initialError,
+  });
 
   @override
   State<VerifyResetScreen> createState() => _VerifyResetScreenState();
@@ -24,7 +32,7 @@ class VerifyResetScreen extends StatefulWidget {
 class _VerifyResetScreenState extends State<VerifyResetScreen> {
   static const int _expirySeconds = 60;
 
-  final _codeController = TextEditingController();
+  late final TextEditingController _codeController;
   Timer? _timer;
   int _secondsLeft = _expirySeconds;
   String? _error;
@@ -32,6 +40,8 @@ class _VerifyResetScreenState extends State<VerifyResetScreen> {
   @override
   void initState() {
     super.initState();
+    _codeController = TextEditingController(text: widget.initialCode ?? '');
+    _error = widget.initialError;
     _startTimer();
   }
 
@@ -111,43 +121,51 @@ class _VerifyResetScreenState extends State<VerifyResetScreen> {
           const SizedBox(height: 28),
           AuthHeading(
             title: hasError ? 'Verify code' : 'Verify your account',
-            subtitle: 'Enter the 6-digit code sent to',
+            subtitle: hasError
+                ? 'Enter the security code sent to $_displayIdentifier'
+                : 'Enter the 6-digit code sent to',
             titleSize: 26,
           ),
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    widget.identifier.contains('@')
-                        ? Icons.mail_outline_rounded
-                        : Icons.smartphone_rounded,
-                    size: 16,
-                    color: AppColors.goldMuted,
+          if (!hasError) ...[
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6EFE2),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: AppColors.accent.withValues(alpha: 0.22),
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      _displayIdentifier,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      widget.identifier.contains('@')
+                          ? Icons.mail_outline_rounded
+                          : Icons.smartphone_rounded,
+                      size: 16,
+                      color: AppColors.goldMuted,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        _displayIdentifier,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
           const SizedBox(height: 28),
           OtpInput(
             controller: _codeController,
@@ -185,10 +203,7 @@ class _VerifyResetScreenState extends State<VerifyResetScreen> {
           const SizedBox(height: 28),
           AuthPrimaryButton(
             label: hasError ? 'Try again' : 'Verify code',
-            trailing: hasError
-                ? const Icon(Icons.refresh_rounded, size: 18, color: Colors.white)
-                : const Icon(Icons.arrow_forward_rounded,
-                    size: 18, color: Colors.white),
+            trailing: const ArrowRightIcon(),
             onPressed: _verify,
           ),
           const SizedBox(height: 20),
@@ -198,24 +213,27 @@ class _VerifyResetScreenState extends State<VerifyResetScreen> {
               children: [
                 if (!hasError)
                   Text(
-                    "Didn't receive code? ",
+                    'Didn\'t receive code? ',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       color: AppColors.neutralSubtext,
                     ),
                   ),
-                GestureDetector(
-                  onTap: _resend,
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Resend code',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        decoration: TextDecoration.underline,
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: _resend,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        'Resend code',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),
