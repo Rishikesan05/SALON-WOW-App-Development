@@ -14,6 +14,7 @@ import '../../features/home/presentation/customer_home_screen.dart';
 import '../../features/onboarding/presentation/auth_choice_screen.dart';
 import '../../features/onboarding/presentation/get_started_screen.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
+import '../../features/services/presentation/customer_services_screen.dart';
 
 CustomTransitionPage<void> _buildFadePage({
   required GoRouterState state,
@@ -52,6 +53,7 @@ CustomTransitionPage<void> _buildFadePage({
 ///   /create-new-password - Create new password (Screen 13, needs identifier)
 ///   /password-updated  - Password updated (Screen 14)
 ///   /home              - Customer Home (Screen 15)
+///   /services          - Customer Services
 GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
   debugLogDiagnostics: true,
@@ -164,6 +166,14 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       pageBuilder: (context, state) => _buildFadePage(
         state: state,
         child: const CustomerHomeScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/services',
+      name: 'services',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const CustomerServicesScreen(),
       ),
     ),
   ],
