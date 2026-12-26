@@ -22,6 +22,7 @@ import '../../features/onboarding/presentation/get_started_screen.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/services/data/service_models.dart';
 import '../../features/services/presentation/customer_services_screen.dart';
+import '../../features/services/presentation/admin_services_management_screen.dart';
 
 CustomTransitionPage<void> _buildFadePage({
   required GoRouterState state,
@@ -66,6 +67,7 @@ CustomTransitionPage<void> _buildFadePage({
 ///   /booking/summary     - Booking Summary (Screen 23, needs BookingDraft)
 ///   /booking/confirmed   - Booking Confirmed (Screen 24, needs CustomerAppointment)
 ///   /bookings            - Customer My Bookings
+///   /admin/services       - Admin Customise Services
 GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
   debugLogDiagnostics: true,
@@ -239,6 +241,14 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       pageBuilder: (context, state) => _buildFadePage(
         state: state,
         child: const CustomerBookingsScreen(),
+      ),
+    ),
+        GoRoute(
+      path: '/admin/services',
+      name: 'admin-services',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const AdminServicesManagementScreen(),
       ),
     ),
   ],
