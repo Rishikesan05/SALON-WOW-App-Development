@@ -26,7 +26,7 @@ import '../../features/services/presentation/admin_services_management_screen.da
 import '../../features/stylists/presentation/admin_stylist_management_screen.dart';
 import '../../features/schedule/presentation/admin_block_schedule_screen.dart';
 import '../../features/stylists/presentation/admin_stylist_management_screen.dart';
-
+import '../../features/offers/presentation/admin_offers_management_screen.dart';
 
 CustomTransitionPage<void> _buildFadePage({
   required GoRouterState state,
@@ -74,6 +74,7 @@ CustomTransitionPage<void> _buildFadePage({
 ///   /admin/services       - Admin Customise Services
 ///   /admin/schedule-blocks - Admin Block Schedule
 ///   /admin/stylists       - Admin Stylist Management
+///   /admin/offers         - Admin Customise Offers
 
 GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
@@ -272,6 +273,14 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       pageBuilder: (context, state) => _buildFadePage(
         state: state,
         child: const AdminStylistManagementScreen(),
+      ),
+    ),
+        GoRoute(
+      path: '/admin/offers',
+      name: 'admin-offers',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const AdminOffersManagementScreen(),
       ),
     ),
       ),
