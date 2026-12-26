@@ -87,6 +87,18 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/admin/services');
+                  },
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Admin · Customise Services'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
                     ref.read(sessionProvider.notifier).clear();
                     Navigator.of(sheetContext).pop();
                     context.go('/login');
@@ -211,43 +223,46 @@ class _BottomNav extends StatelessWidget {
           final isSelected = i == selected;
           return Expanded(
             child: GestureDetector(
-            key: Key('nav_$label'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onTap(i),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : Colors.transparent,
-                      shape: BoxShape.circle,
+              key: Key('nav_$label'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onTap(i),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color:
+                            isSelected ? AppColors.primary : Colors.transparent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 22,
+                        color:
+                            isSelected ? Colors.white : AppColors.textPrimary,
+                      ),
                     ),
-                    child: Icon(
-                      icon,
-                      size: 22,
-                      color: isSelected ? Colors.white : AppColors.textPrimary,
+                    const SizedBox(height: 2),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ));
+          );
         }),
       ),
     );
