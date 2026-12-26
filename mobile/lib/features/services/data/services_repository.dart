@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import 'service_models.dart';
 
-/// Talks to the NestJS `/services` endpoints and maps failures to [ServicesException].
 class ServicesRepository {
   final ApiClient _api;
 
@@ -23,7 +22,6 @@ class ServicesRepository {
           'Unexpected response format from services API.',
         );
       }
-
       return data.map((item) {
         if (item is! Map) {
           throw const ServicesException(
@@ -54,7 +52,6 @@ class ServicesRepository {
     }
   }
 
-  /// Admin: create a new salon service.
   Future<SalonService> createService({
     required String stylistId,
     required ServiceCategory category,
@@ -85,7 +82,6 @@ class ServicesRepository {
     }
   }
 
-  /// Admin: update an existing service. Only non-null fields are sent.
   Future<SalonService> updateService(
     String id, {
     String? stylistId,
@@ -118,7 +114,6 @@ class ServicesRepository {
     }
   }
 
-  /// Admin: deactivate a service (`DELETE /services/:id`).
   Future<SalonService> deactivateService(String id) async {
     try {
       final res = await _api.delete('/services/$id');
