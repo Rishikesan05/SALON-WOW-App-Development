@@ -94,6 +94,18 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   label: const Text('Admin · Customise Services'),
                 ),
               ),
+                            const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/admin/stylists');
+                  },
+                  icon: const Icon(Icons.people_outline_rounded, size: 18),
+                  label: const Text('Admin · Stylist Management'),
+                ),
+              ),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
