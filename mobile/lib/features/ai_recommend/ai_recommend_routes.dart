@@ -37,3 +37,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 67: Improve notification card layout.
 // 71: Add offer model parser coverage.
 // 75: Refine profile privacy copy.
+// 79: Refine offer cash and points UI.
