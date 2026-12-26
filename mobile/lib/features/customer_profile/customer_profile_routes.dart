@@ -47,3 +47,4 @@ final List<GoRoute> customerProfileRoutes = [
 // 68: Add AI repository error coverage.
 // 72: Improve saved styles presentation.
 // 76: Improve salon details cards.
+// 80: Add profile model copy coverage.
