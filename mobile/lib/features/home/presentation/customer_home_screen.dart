@@ -100,6 +100,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(sheetContext).pop();
+                    context.push('/admin/stylists');
+                  },
+                  icon: const Icon(Icons.people_outline_rounded, size: 18),
+                  label: const Text('Admin · Stylist Management'),
                     context.push('/admin/schedule-blocks');
                   },
                   icon: const Icon(Icons.event_busy_rounded, size: 18),
