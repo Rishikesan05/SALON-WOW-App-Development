@@ -63,7 +63,9 @@ class _FakeAdminServicesRepository extends ServicesRepository {
     if (errorToThrow != null) throw errorToThrow!;
     return catalog.where((s) {
       if (query?.category != null && s.category != query!.category) return false;
-      if (query?.isActive != null && s.isActive != query!.isActive) return false;
+      if (query?.isActive != null && s.isActive != query!.isActive) {
+        return false;
+      }
       final search = query?.search?.trim().toLowerCase();
       if (search != null && search.isNotEmpty) {
         final inName = s.name.toLowerCase().contains(search);
