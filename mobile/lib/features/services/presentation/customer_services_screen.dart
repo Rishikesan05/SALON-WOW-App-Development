@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../booking/application/booking_providers.dart';
 import '../application/services_providers.dart';
 import '../data/service_models.dart';
 import 'widgets/service_card.dart';
+import 'widgets/service_selection_bar.dart';
 import 'widgets/services_widgets.dart';
 
 /// Customer Services catalog screen consuming [customerServicesProvider].
@@ -78,10 +81,9 @@ class _CustomerServicesScreenState
     ref.invalidate(servicesListProvider(activeQuery));
   }
 
-  void _soon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what is coming soon.')));
+  void _startBooking(SalonService service) {
+    ref.read(selectedBookingServiceProvider.notifier).select(service);
+    context.push('/booking/select-slot', extra: service);
   }
 
   void _showServiceDetailsSheet(SalonService service) {
@@ -244,7 +246,7 @@ class _CustomerServicesScreenState
                   ElevatedButton(
                     onPressed: () {
                       Navigator.of(sheetContext).pop();
-                      _soon('Booking');
+                      _startBooking(service);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
@@ -281,6 +283,7 @@ class _CustomerServicesScreenState
     final selectedCategory = ref.watch(selectedServiceCategoryProvider);
     final searchQuery = ref.watch(serviceSearchQueryProvider);
     final servicesAsync = ref.watch(customerServicesProvider);
+    final selectedService = ref.watch(selectedBookingServiceProvider);
     final hasFilters =
         selectedCategory != null || searchQuery.trim().isNotEmpty;
     final canPop = Navigator.of(context).canPop();
@@ -427,10 +430,15 @@ class _CustomerServicesScreenState
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final service = services[index];
+                            final isSelected = selectedService?.serviceId ==
+                                service.serviceId;
                             return ServiceCard(
                               service: service,
+                              isSelected: isSelected,
                               onTap: () => _showServiceDetailsSheet(service),
-                              onAdd: () => _soon('Booking'),
+                              onAdd: () => ref
+                                  .read(selectedBookingServiceProvider.notifier)
+                                  .toggle(service),
                             );
                           },
                         ),
@@ -438,6 +446,11 @@ class _CustomerServicesScreenState
                     },
                   ),
                 ),
+                if (selectedService != null)
+                  ServiceSelectionBar(
+                    selectedService: selectedService,
+                    onSchedule: () => _startBooking(selectedService),
+                  ),
               ],
             ),
           ),
