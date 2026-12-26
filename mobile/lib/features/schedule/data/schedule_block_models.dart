@@ -25,7 +25,11 @@ enum ScheduleBlockType {
       }
     }
 
+<<<<<<< HEAD
     final combined = '$rawReason $title'.toLowerCase();
+=======
+    final combined = '${rawReason} $title'.toLowerCase();
+>>>>>>> b11cd3f3cbfdd383af5ed0231ce8e270a1b9dbb5
     if (combined.contains('holiday') ||
         combined.contains('closure') ||
         combined.contains('christmas')) {
