@@ -104,6 +104,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   },
                   icon: const Icon(Icons.people_outline_rounded, size: 18),
                   label: const Text('Admin · Stylist Management'),
+                    context.push('/admin/schedule-blocks');
+                  },
+                  icon: const Icon(Icons.event_busy_rounded, size: 18),
+                  label: const Text('Admin · Block Schedule'),
                 ),
               ),
               const SizedBox(height: 10),
