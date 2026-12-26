@@ -94,7 +94,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   label: const Text('Admin · Customise Services'),
                 ),
               ),
-                            const SizedBox(height: 10),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/admin/schedule-blocks');
+                  },
+                  icon: const Icon(Icons.event_busy_rounded, size: 18),
+                  label: const Text('Admin · Block Schedule'),
+                ),
+              ),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -104,10 +116,18 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   },
                   icon: const Icon(Icons.people_outline_rounded, size: 18),
                   label: const Text('Admin · Stylist Management'),
-                    context.push('/admin/schedule-blocks');
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/admin/offers');
                   },
-                  icon: const Icon(Icons.event_busy_rounded, size: 18),
-                  label: const Text('Admin · Block Schedule'),
+                  icon: const Icon(Icons.local_offer_outlined, size: 18),
+                  label: const Text('Admin · Customise Offers'),
                 ),
               ),
               const SizedBox(height: 10),
