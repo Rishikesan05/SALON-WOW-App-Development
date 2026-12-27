@@ -30,6 +30,7 @@ import '../../features/admin_loyalty/admin_loyalty_routes.dart';
 import '../../features/admin_notifications/admin_notifications_routes.dart';
 import '../../features/admin_profile/admin_profile_routes.dart';
 import '../../features/offers/presentation/admin_offers_management_screen.dart';
+import '../../features/admin_appointments/presentation/admin_appointments_dashboard_screen.dart';
 
 CustomTransitionPage<void> _buildFadePage({
   required GoRouterState state,
@@ -79,6 +80,7 @@ CustomTransitionPage<void> _buildFadePage({
 ///   /admin/schedule-blocks - Admin Block Schedule
 ///   /admin/stylists       - Admin Stylist Management
 ///   /admin/offers         - Admin Customise Offers
+///   /admin/appointments   - Admin Appointments Dashboard
 
 GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
@@ -293,6 +295,14 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       pageBuilder: (context, state) => _buildFadePage(
         state: state,
         child: const AdminOffersManagementScreen(),
+      ),
+    ),
+        GoRoute(
+      path: '/admin/appointments',
+      name: 'admin-appointments',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const AdminAppointmentsDashboardScreen(),
       ),
     ),
     ...adminProfileRoutes,
