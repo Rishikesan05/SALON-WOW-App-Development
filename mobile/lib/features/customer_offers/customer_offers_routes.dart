@@ -40,3 +40,4 @@ final List<GoRoute> customerOffersRoutes = [
 // 70: Refine profile field validation.
 // 74: Add notification route coverage.
 // 78: Document route registration.
+// 82: Document final customer suite.
