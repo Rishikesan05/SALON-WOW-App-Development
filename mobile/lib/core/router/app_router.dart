@@ -16,6 +16,7 @@ import '../../features/booking/presentation/booking_confirmed_screen.dart';
 import '../../features/booking/presentation/booking_summary_screen.dart';
 import '../../features/booking/presentation/customer_bookings_screen.dart';
 import '../../features/booking/presentation/select_date_time_screen.dart';
+import '../../features/booking/presentation/select_stylist_screen.dart';
 import '../../features/home/presentation/customer_home_screen.dart';
 import '../../features/onboarding/presentation/auth_choice_screen.dart';
 import '../../features/onboarding/presentation/get_started_screen.dart';
@@ -25,7 +26,6 @@ import '../../features/services/presentation/customer_services_screen.dart';
 import '../../features/services/presentation/admin_services_management_screen.dart';
 import '../../features/stylists/presentation/admin_stylist_management_screen.dart';
 import '../../features/schedule/presentation/admin_block_schedule_screen.dart';
-import '../../features/stylists/presentation/admin_stylist_management_screen.dart';
 import '../../features/offers/presentation/admin_offers_management_screen.dart';
 
 CustomTransitionPage<void> _buildFadePage({
@@ -66,8 +66,9 @@ CustomTransitionPage<void> _buildFadePage({
 ///   /create-new-password - Create new password (Screen 13, needs identifier)
 ///   /password-updated    - Password updated (Screen 14)
 ///   /home                - Customer Home (Screen 15)
-///   /services            - Customer Services (Screen 21)
-///   /booking/select-slot - Select Date & Time (Screen 22, needs SalonService)
+///   /services               - Customer Services (Screen 21)
+///   /booking/select-stylist - Select Stylist (Screen 16)
+///   /booking/select-slot    - Select Date & Time (Screen 22, needs SalonService)
 ///   /booking/summary     - Booking Summary (Screen 23, needs BookingDraft)
 ///   /booking/confirmed   - Booking Confirmed (Screen 24, needs CustomerAppointment)
 ///   /bookings            - Customer My Bookings
@@ -212,6 +213,14 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       ),
     ),
     GoRoute(
+      path: '/booking/select-stylist',
+      name: 'booking-select-stylist',
+      pageBuilder: (context, state) => _buildFadePage(
+        state: state,
+        child: const SelectStylistScreen(),
+      ),
+    ),
+    GoRoute(
       path: '/booking/select-slot',
       name: 'booking-select-slot',
       redirect: (context, state) =>
@@ -281,8 +290,6 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
       pageBuilder: (context, state) => _buildFadePage(
         state: state,
         child: const AdminOffersManagementScreen(),
-      ),
-    ),
       ),
     ),
   ],

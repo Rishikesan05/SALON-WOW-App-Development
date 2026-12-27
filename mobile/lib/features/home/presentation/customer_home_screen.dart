@@ -174,7 +174,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     HomeGreeting(user: user),
                     const SizedBox(height: 16),
                     BookAppointmentButton(
-                      onPressed: () => context.push('/services'),
+                      onPressed: () => context.push('/booking/select-stylist'),
                     ),
                     const SizedBox(height: 16),
                     AiRecommendationCard(
