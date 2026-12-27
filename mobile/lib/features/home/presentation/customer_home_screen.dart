@@ -55,12 +55,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final user = ref.read(sessionProvider)?.user;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -128,6 +130,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   },
                   icon: const Icon(Icons.local_offer_outlined, size: 18),
                   label: const Text('Admin · Customise Offers'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('admin_appointments_profile_button'),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/admin/appointments');
+                  },
+                  icon: const Icon(Icons.event_note_rounded, size: 18),
+                  label: const Text('Admin · Appointments'),
                 ),
               ),
               const SizedBox(height: 10),
