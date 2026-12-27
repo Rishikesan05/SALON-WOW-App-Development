@@ -245,8 +245,6 @@ class _AdminAppointmentsDashboardScreenState
                               appointment: appointment,
                               busy: _busyIds
                                   .contains(appointment.appointmentId),
-                            return AdminAppointmentCard(
-                              appointment: appointment,
                               onTap: () => showAdminAppointmentDetailSheet(
                                 context,
                                 appointment,
