@@ -79,22 +79,30 @@ class SelectStylistScreen extends ConsumerWidget {
                       message: err.toString(),
                       onRetry: () => ref.invalidate(activeStylistsProvider),
                     ),
-                    data: (stylists) => ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                      itemCount: stylists.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final stylist = stylists[index];
-                        return StylistCard(
-                          stylist: stylist,
-                          isSelected:
-                              selectedStylist?.stylistId == stylist.stylistId,
-                          onTap: () => ref
-                              .read(bookingDraftProvider.notifier)
-                              .selectStylist(stylist),
+                    data: (stylists) {
+                      if (stylists.isEmpty) {
+                        return StylistEmptyState(
+                          onRefresh: () =>
+                              ref.invalidate(activeStylistsProvider),
                         );
-                      },
-                    ),
+                      }
+                      return ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                        itemCount: stylists.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final stylist = stylists[index];
+                          return StylistCard(
+                            stylist: stylist,
+                            isSelected:
+                                selectedStylist?.stylistId == stylist.stylistId,
+                            onTap: () => ref
+                                .read(bookingDraftProvider.notifier)
+                                .selectStylist(stylist),
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
                 Container(
