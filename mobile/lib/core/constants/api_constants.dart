@@ -21,6 +21,12 @@ abstract class ApiConstants {
   // Uncomment and use the Render-hosted URL for production builds.
   // static const String baseUrl = 'https://salon-wow-api.onrender.com/api';
 
+  // ─── Stylist Endpoints ───
+  static const String stylists = '/stylists';
+  static String stylistById(String id) => '/stylists/$id';
+  static String stylistAvailability(String id) => '/stylists/$id/availability';
+  static const String stylistSlotCheck = '/stylists/slots/check';
+
   // ─── Timeouts ───
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 30);
