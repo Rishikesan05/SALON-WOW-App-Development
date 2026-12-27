@@ -8,7 +8,6 @@ import 'widgets/admin_appointment_card.dart';
 import 'widgets/admin_appointment_overlays.dart';
 import 'widgets/admin_appointment_widgets.dart';
 
-/// Admin dashboard showing today's operations and appointment lifecycle.
 class AdminAppointmentsDashboardScreen extends ConsumerStatefulWidget {
   const AdminAppointmentsDashboardScreen({super.key});
 
@@ -19,6 +18,8 @@ class AdminAppointmentsDashboardScreen extends ConsumerStatefulWidget {
 
 class _AdminAppointmentsDashboardScreenState
     extends ConsumerState<AdminAppointmentsDashboardScreen> {
+  final Set<String> _busyIds = <String>{};
+
   void _invalidateData() {
     ref.invalidate(adminAppointmentsListProvider);
     ref.invalidate(adminAppointmentsPageProvider);
@@ -29,6 +30,100 @@ class _AdminAppointmentsDashboardScreenState
   void _clearFilters() {
     ref.read(adminAppointmentStatusFilterProvider.notifier).clear();
     ref.read(adminAppointmentGenderFilterProvider.notifier).clear();
+  }
+
+  Future<void> _confirm(AdminAppointment appointment) async {
+    final id = appointment.appointmentId;
+    if (_busyIds.contains(id)) return;
+    setState(() => _busyIds.add(id));
+    try {
+      await ref
+          .read(adminAppointmentsRepositoryProvider)
+          .confirmAppointment(id);
+      _invalidateData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Appointment #$id confirmed.')),
+      );
+    } on AdminAppointmentsException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to confirm appointment.')),
+      );
+    } finally {
+      if (mounted) setState(() => _busyIds.remove(id));
+    }
+  }
+
+  Future<void> _reject(AdminAppointment appointment) async {
+    final id = appointment.appointmentId;
+    if (_busyIds.contains(id)) return;
+    final reason = await showRejectAppointmentDialog(
+      context,
+      appointmentId: id,
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _busyIds.add(id));
+    try {
+      await ref.read(adminAppointmentsRepositoryProvider).rejectAppointment(
+            id,
+            reason: reason.isEmpty ? null : reason,
+          );
+      _invalidateData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Appointment #$id rejected.')),
+      );
+    } on AdminAppointmentsException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to reject appointment.')),
+      );
+    } finally {
+      if (mounted) setState(() => _busyIds.remove(id));
+    }
+  }
+
+  Future<void> _complete(AdminAppointment appointment) async {
+    final id = appointment.appointmentId;
+    if (_busyIds.contains(id)) return;
+    final confirmed = await showCompleteAppointmentDialog(
+      context,
+      appointmentId: id,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _busyIds.add(id));
+    try {
+      await ref
+          .read(adminAppointmentsRepositoryProvider)
+          .completeAppointment(id);
+      _invalidateData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Appointment #$id completed.')),
+      );
+    } on AdminAppointmentsException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to complete appointment.')),
+      );
+    } finally {
+      if (mounted) setState(() => _busyIds.remove(id));
+    }
   }
 
   @override
@@ -140,12 +235,26 @@ class _AdminAppointmentsDashboardScreenState
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final appointment = appointments[index];
+                            final isPending = appointment.status ==
+                                AdminAppointmentStatus.pending;
+                            final isConfirmed = appointment.status ==
+                                AdminAppointmentStatus.confirmed;
+
                             return AdminAppointmentCard(
                               appointment: appointment,
+                              busy: _busyIds
+                                  .contains(appointment.appointmentId),
                               onTap: () => showAdminAppointmentDetailSheet(
                                 context,
                                 appointment,
                               ),
+                              onAccept:
+                                  isPending ? () => _confirm(appointment) : null,
+                              onReject:
+                                  isPending ? () => _reject(appointment) : null,
+                              onComplete: isConfirmed
+                                  ? () => _complete(appointment)
+                                  : null,
                             );
                           },
                         ),
