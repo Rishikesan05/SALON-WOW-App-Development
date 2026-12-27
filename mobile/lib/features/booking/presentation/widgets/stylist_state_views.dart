@@ -43,20 +43,20 @@ class _StylistSkeletonCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _SkeletonBar(width: 140, height: 14),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SkeletonBar(width: 96, height: 12),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 _SkeletonBar(width: double.infinity, height: 10),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Row(
                   children: [
                     _SkeletonBar(width: 68, height: 20, radius: 8),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     _SkeletonBar(width: 56, height: 20, radius: 8),
                   ],
                 ),
