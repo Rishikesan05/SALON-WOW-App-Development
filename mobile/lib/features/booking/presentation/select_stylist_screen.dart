@@ -9,6 +9,7 @@ import '../application/stylist_providers.dart';
 import '../data/stylist_model.dart';
 import 'widgets/booking_step_header.dart';
 import 'widgets/stylist_card.dart';
+import 'widgets/stylist_state_views.dart';
 
 /// Screen 16: Select Stylist screen scaffold for the multi-step booking flow.
 class SelectStylistScreen extends ConsumerWidget {
@@ -73,11 +74,7 @@ class SelectStylistScreen extends ConsumerWidget {
                 ),
                 Expanded(
                   child: stylistsAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
-                    ),
+                    loading: () => const StylistLoadingList(),
                     error: (err, _) => Center(
                       child: Text(err.toString()),
                     ),
