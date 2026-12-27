@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
 import 'stylist_model.dart';
+import 'time_slot_model.dart';
 
 /// Repository responsible for fetching active stylists from the NestJS API.
 class StylistRepository {
@@ -28,6 +29,37 @@ class StylistRepository {
           .whereType<Map>()
           .map((item) => Stylist.fromJson(Map<String, dynamic>.from(item)))
           .where((stylist) => stylist.isActive)
+          .toList();
+    } on DioException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  /// Fetches real-time 30-minute time slots for a stylist on a given date.
+  Future<List<TimeSlot>> fetchAvailabilityByDate({
+    required String stylistId,
+    required DateTime date,
+    int durationMinutes = 30,
+  }) async {
+    try {
+      final dateYmd = '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}';
+      final response = await _apiClient.get(
+        ApiConstants.stylistAvailability(stylistId),
+        queryParams: <String, dynamic>{
+          'date': dateYmd,
+          'duration_minutes': durationMinutes,
+        },
+      );
+      final data = response.data;
+      final rawSlots = data is Map ? data['slots'] : null;
+      if (rawSlots is! List) {
+        return const <TimeSlot>[];
+      }
+      return rawSlots
+          .whereType<Map>()
+          .map((item) => TimeSlot.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     } on DioException catch (e) {
       throw _mapError(e);
