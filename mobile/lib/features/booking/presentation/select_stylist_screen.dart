@@ -75,8 +75,9 @@ class SelectStylistScreen extends ConsumerWidget {
                 Expanded(
                   child: stylistsAsync.when(
                     loading: () => const StylistLoadingList(),
-                    error: (err, _) => Center(
-                      child: Text(err.toString()),
+                    error: (err, _) => StylistErrorState(
+                      message: err.toString(),
+                      onRetry: () => ref.invalidate(activeStylistsProvider),
                     ),
                     data: (stylists) => ListView.separated(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
