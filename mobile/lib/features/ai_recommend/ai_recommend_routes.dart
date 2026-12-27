@@ -38,3 +38,4 @@ final List<GoRoute> aiRecommendRoutes = [
 // 71: Add offer model parser coverage.
 // 75: Refine profile privacy copy.
 // 79: Refine offer cash and points UI.
+// 83: Add AI route coverage.
