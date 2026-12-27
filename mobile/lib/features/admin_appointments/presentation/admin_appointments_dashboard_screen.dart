@@ -8,6 +8,7 @@ import 'widgets/admin_appointment_card.dart';
 import 'widgets/admin_appointment_overlays.dart';
 import 'widgets/admin_appointment_widgets.dart';
 
+/// Admin dashboard showing today's operations and appointment lifecycle.
 class AdminAppointmentsDashboardScreen extends ConsumerStatefulWidget {
   const AdminAppointmentsDashboardScreen({super.key});
 
@@ -244,6 +245,8 @@ class _AdminAppointmentsDashboardScreenState
                               appointment: appointment,
                               busy: _busyIds
                                   .contains(appointment.appointmentId),
+                            return AdminAppointmentCard(
+                              appointment: appointment,
                               onTap: () => showAdminAppointmentDetailSheet(
                                 context,
                                 appointment,

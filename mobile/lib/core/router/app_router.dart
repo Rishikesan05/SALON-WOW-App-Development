@@ -26,6 +26,9 @@ import '../../features/services/presentation/customer_services_screen.dart';
 import '../../features/services/presentation/admin_services_management_screen.dart';
 import '../../features/stylists/presentation/admin_stylist_management_screen.dart';
 import '../../features/schedule/presentation/admin_block_schedule_screen.dart';
+import '../../features/admin_loyalty/admin_loyalty_routes.dart';
+import '../../features/admin_notifications/admin_notifications_routes.dart';
+import '../../features/admin_profile/admin_profile_routes.dart';
 import '../../features/offers/presentation/admin_offers_management_screen.dart';
 import '../../features/admin_appointments/presentation/admin_appointments_dashboard_screen.dart';
 
@@ -302,6 +305,9 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
         child: const AdminAppointmentsDashboardScreen(),
       ),
     ),
+    ...adminProfileRoutes,
+    ...adminLoyaltyRoutes,
+    ...adminNotificationRoutes,
   ],
 );
 
