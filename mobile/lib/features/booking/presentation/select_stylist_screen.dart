@@ -134,22 +134,29 @@ class SelectStylistScreen extends ConsumerWidget {
                       child: SizedBox(
                         width: double.infinity,
                         height: 50,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              selectedStylist != null
-                                  ? 'Continue with ${selectedStylist.name}'
-                                  : 'Continue',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  selectedStylist != null
+                                      ? 'Continue with ${selectedStylist.name}'
+                                      : 'Continue',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            const ArrowRightIcon(),
-                          ],
+                              const SizedBox(width: 8),
+                              const ArrowRightIcon(),
+                            ],
+                          ),
                         ),
                       ),
                     ),
