@@ -202,9 +202,14 @@ void main() {
     expect(find.text('Midweek Scalp & Style'), findsOneWidget);
     expect(find.text('New Guest Welcome'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('offer_status_chip_All')));
+        await tester.tap(find.byKey(const Key('offer_status_chip_All')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('offer_tier_chip_Silver Member')));
+
+    final silverChip =
+        find.byKey(const Key('offer_tier_chip_Silver Member'));
+    await tester.ensureVisible(silverChip);
+    await tester.pumpAndSettle();
+    await tester.tap(silverChip);
     await tester.pumpAndSettle();
     expect(repo.recordedQueries.last?.targetTier, OfferTargetTier.silver);
     expect(find.text('New Guest Welcome'), findsOneWidget);
