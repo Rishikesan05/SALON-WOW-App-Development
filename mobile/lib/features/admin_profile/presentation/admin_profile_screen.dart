@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/admin_profile_providers.dart';
 import 'admin_salon_settings_screen.dart';
+import 'admin_settings_preferences_screen.dart';
 
 /// Admin Profile Hub (Figma Admin Screen 13 & Logout Confirmation Screen 18).
 class AdminProfileScreen extends ConsumerWidget {
@@ -18,6 +20,7 @@ class AdminProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const AdminBottomNavBar(currentIndex: 4),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         elevation: 0,
@@ -30,6 +33,14 @@ class AdminProfileScreen extends ConsumerWidget {
             color: AppColors.textPrimary,
           ),
         ),
+        actions: [
+          IconButton(
+            key: const Key('admin_profile_notifications_button'),
+            tooltip: 'Notifications & Broadcasts',
+            onPressed: () => context.push('/admin/notifications'),
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -68,6 +79,26 @@ class AdminProfileScreen extends ConsumerWidget {
                 builder: (_) => const AdminPolicyEditorScreen(),
               ),
             ),
+          ),
+          const SizedBox(height: 10),
+          _AdminMenuTile(
+            key: const Key('admin_profile_settings_preferences_tile'),
+            icon: Icons.tune_rounded,
+            title: 'Settings & Preferences',
+            subtitle: 'Language, schedule sync, display theme & security',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AdminSettingsPreferencesScreen(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _AdminMenuTile(
+            key: const Key('admin_profile_wow_points_tile'),
+            icon: Icons.stars_rounded,
+            title: 'WOW Points System',
+            subtitle: 'Reward tiers, conversion rules & customer balances',
+            onTap: () => context.push('/admin/loyalty'),
           ),
           const SizedBox(height: 20),
           _buildSectionLabel('OPERATIONS SHORTCUTS'),
