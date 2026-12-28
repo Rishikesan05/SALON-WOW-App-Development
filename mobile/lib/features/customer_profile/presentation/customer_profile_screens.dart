@@ -4,13 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../application/customer_profile_providers.dart';
+import 'widgets/change_password_sheet.dart';
 import 'widgets/edit_profile_widgets.dart';
 import 'widgets/last_stylist_rebook_card.dart';
+import 'widgets/preference_picker_sheet.dart';
 import 'widgets/profile_bottom_nav.dart';
 import 'widgets/profile_header_card.dart';
 import 'widgets/profile_menu_card.dart';
 import 'widgets/profile_shared_widgets.dart';
 import 'widgets/profile_stats_row.dart';
+import 'widgets/settings_widgets.dart';
 
 /// Screen 28 - Customer Profile.
 class CustomerProfileScreen extends ConsumerWidget {
@@ -373,43 +376,149 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 }
 
-class SettingsPreferencesScreen extends StatefulWidget {
+/// Screen 30 - Settings & Preferences.
+class SettingsPreferencesScreen extends ConsumerWidget {
   const SettingsPreferencesScreen({super.key});
 
   @override
-  State<SettingsPreferencesScreen> createState() =>
-      _SettingsPreferencesScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final prefs = ref.watch(customerPreferencesProvider);
+    final notifier = ref.read(customerPreferencesProvider.notifier);
 
-class _SettingsPreferencesScreenState
-    extends State<SettingsPreferencesScreen> {
-  bool notifications = true;
-  bool offers = true;
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings & preferences')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SwitchListTile(
-            title: const Text('Booking notifications'),
-            value: notifications,
-            onChanged: (value) => setState(() => notifications = value),
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Column(
+              children: [
+                const ProfileTopBar(title: 'Settings & Preferences'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                    children: [
+                      const ProfileSectionLabel('Preferences'),
+                      ProfileSurfaceCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            SettingsNavTile(
+                              icon: Icons.language_rounded,
+                              title: 'App Language',
+                              trailingValue: prefs.language,
+                              onTap: () async {
+                                final picked = await showPreferencePickerSheet(
+                                  context: context,
+                                  title: 'Select Language',
+                                  options: const ['English', 'සිංහල', 'தமிழ்'],
+                                  selected: prefs.language,
+                                );
+                                if (picked != null) {
+                                  notifier.setLanguage(picked);
+                                }
+                              },
+                            ),
+                            const SettingsDivider(),
+                            SettingsSwitchTile(
+                              icon: Icons.calendar_today_outlined,
+                              title: 'Sync Appointments to Calendar',
+                              subtitle: 'Automatically save bookings to device',
+                              value: prefs.syncCalendar,
+                              onChanged: notifier.toggleSyncCalendar,
+                            ),
+                            const SettingsDivider(),
+                            SettingsNavTile(
+                              icon: Icons.wb_sunny_outlined,
+                              title: 'Appearance',
+                              trailingValue: prefs.appearance,
+                              onTap: () async {
+                                final picked = await showPreferencePickerSheet(
+                                  context: context,
+                                  title: 'Appearance',
+                                  options: const [
+                                    'Light (System)',
+                                    'Light',
+                                    'Dark',
+                                  ],
+                                  selected: prefs.appearance,
+                                );
+                                if (picked != null) {
+                                  notifier.setAppearance(picked);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const ProfileSectionLabel('Notifications'),
+                      ProfileSurfaceCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            SettingsSwitchTile(
+                              icon: Icons.notifications_none_rounded,
+                              title: 'Appointment Reminders',
+                              subtitle: '24h and 2h alerts before salon visits',
+                              value: prefs.appointmentReminders,
+                              onChanged: notifier.toggleAppointmentReminders,
+                            ),
+                            const SettingsDivider(),
+                            SettingsSwitchTile(
+                              icon: Icons.local_offer_outlined,
+                              title: 'Offers & Promotions',
+                              subtitle: 'Seasonal discounts and package deals',
+                              value: prefs.offersPromotions,
+                              onChanged: notifier.toggleOffersPromotions,
+                            ),
+                            const SettingsDivider(),
+                            SettingsSwitchTile(
+                              icon: Icons.auto_awesome_outlined,
+                              title: 'Hair Care Rituals',
+                              subtitle: 'Tailored recommendations and care',
+                              value: prefs.hairCareRituals,
+                              onChanged: notifier.toggleHairCareRituals,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const ProfileSectionLabel('Security'),
+                      ProfileSurfaceCard(
+                        padding: EdgeInsets.zero,
+                        child: SettingsNavTile(
+                          icon: Icons.lock_outline_rounded,
+                          title: 'Change Password',
+                          subtitle: 'Last changed 3 months ago',
+                          onTap: () => showModalBottomSheet<void>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => const ChangePasswordSheet(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const ProfileSectionLabel('Account'),
+                      ProfileSurfaceCard(
+                        padding: EdgeInsets.zero,
+                        borderColor: AppColors.error.withValues(alpha: 0.25),
+                        child: SettingsNavTile(
+                          icon: Icons.delete_outline_rounded,
+                          title: 'Delete Account',
+                          subtitle: 'Permanently remove your account and points',
+                          isDestructive: true,
+                          onTap: () => context.push('/profile/delete'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          SwitchListTile(
-            title: const Text('Offer updates'),
-            value: offers,
-            onChanged: (value) => setState(() => offers = value),
-          ),
-          const Divider(),
-          const ListTile(
-            leading: Icon(Icons.dark_mode_outlined),
-            title: Text('Appearance'),
-            subtitle: Text('Light theme'),
-          ),
-        ],
+        ),
       ),
     );
   }
