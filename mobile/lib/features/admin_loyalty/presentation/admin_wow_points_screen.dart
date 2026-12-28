@@ -154,50 +154,86 @@ class _AdminWowPointsScreenState extends ConsumerState<AdminWowPointsScreen> {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'WOW Points & Customers',
+          'WOW Points System',
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 19,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.person_outline_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
             child: Container(
               key: const Key('admin_wow_points_overview_card'),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(16),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFCEFD3),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.star_rounded,
+                          color: AppColors.goldMuted,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'LOYALTY ENGINE · LKR 100 = $_pointsPerHundredLkr PTS',
+                              'Loyalty Engine',
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
-                                color: AppColors.accent,
+                                color: AppColors.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 3),
                             Text(
-                              'Welcome Bonus: ${_welcomeBonusEnabled ? "+100 pts ON" : "OFF"}',
+                              '1 pt / LKR 100 · ${_welcomeBonusEnabled ? "+100 Welcome Bonus" : "Bonus Off"}',
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                fontSize: 11.5,
+                                color: AppColors.neutralSubtext,
                               ),
                             ),
                           ],
@@ -206,8 +242,8 @@ class _AdminWowPointsScreenState extends ConsumerState<AdminWowPointsScreen> {
                       TextButton(
                         key: const Key('admin_wow_points_rules_button'),
                         style: TextButton.styleFrom(
-                          backgroundColor: AppColors.accent,
-                          foregroundColor: AppColors.primary,
+                          backgroundColor: const Color(0xFFFCEFD3),
+                          foregroundColor: AppColors.goldMuted,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
@@ -218,9 +254,9 @@ class _AdminWowPointsScreenState extends ConsumerState<AdminWowPointsScreen> {
                         ),
                         onPressed: _openRulesSheet,
                         child: const Text(
-                          'Edit Rules',
+                          '• Active ✎',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -230,11 +266,12 @@ class _AdminWowPointsScreenState extends ConsumerState<AdminWowPointsScreen> {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      _TierRulePill(label: 'Silver', range: '0+ pts'),
+                      _TierRulePill(label: 'Silver', range: '0 - 499 pts'),
                       const SizedBox(width: 6),
                       _TierRulePill(
                         label: 'Gold',
-                        range: '$_goldThreshold+ pts',
+                        range: '$_goldThreshold - 1,499',
+                        highlighted: true,
                       ),
                       const SizedBox(width: 6),
                       _TierRulePill(
@@ -684,20 +721,27 @@ class _AdjustPointsSheetState extends State<_AdjustPointsSheet> {
 class _TierRulePill extends StatelessWidget {
   final String label;
   final String range;
+  final bool highlighted;
 
   const _TierRulePill({
     required this.label,
     required this.range,
+    this.highlighted = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
+          color: highlighted
+              ? const Color(0xFFFFF8EC)
+              : const Color(0xFFF6F5F2),
           borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: highlighted ? AppColors.accent : const Color(0xFFECEAE4),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -705,16 +749,16 @@ class _TierRulePill extends StatelessWidget {
             Text(
               label,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: AppColors.accent,
+                color: highlighted ? AppColors.goldMuted : AppColors.textPrimary,
               ),
             ),
             Text(
               range,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 10.5,
-                color: Colors.white70,
+                color: AppColors.neutralSubtext,
               ),
             ),
           ],

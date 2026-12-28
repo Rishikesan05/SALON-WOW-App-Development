@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/customer_bottom_nav_bar.dart';
 import '../application/booking_providers.dart';
 import '../data/booking_models.dart';
 import 'widgets/appointment_list_item_card.dart';
@@ -26,6 +27,7 @@ class _CustomerBookingsScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const CustomerBottomNavBar(currentIndex: 3),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         elevation: 0,

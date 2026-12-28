@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/customer_bottom_nav_bar.dart';
 import '../../booking/application/booking_providers.dart';
 import '../application/services_providers.dart';
 import '../data/service_models.dart';
@@ -290,12 +291,13 @@ class _CustomerServicesScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const CustomerBottomNavBar(currentIndex: 1),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        centerTitle: false,
+        centerTitle: true,
         automaticallyImplyLeading: false,
         leading: canPop
             ? IconButton(

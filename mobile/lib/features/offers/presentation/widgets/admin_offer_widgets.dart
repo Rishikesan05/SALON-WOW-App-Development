@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../services/presentation/widgets/service_card.dart'
     show formatLkrPrice;
@@ -8,6 +10,13 @@ import '../../data/offer_models.dart';
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const _grayscaleMatrix = <double>[
+  0.2126, 0.7152, 0.0722, 0, 0,
+  0.2126, 0.7152, 0.0722, 0, 0,
+  0.2126, 0.7152, 0.0722, 0, 0,
+  0, 0, 0, 1, 0,
 ];
 
 String formatOfferDate(DateTime dt) =>
@@ -41,7 +50,7 @@ class OfferStatusBadge extends StatelessWidget {
   }
 }
 
-/// Admin card for a single offer with Edit and Deactivate/Activate actions.
+/// Admin card for a single offer matching Figma `10 Admin Offers.png`.
 class AdminOfferCard extends StatelessWidget {
   final Offer offer;
   final VoidCallback? onEdit;
@@ -59,19 +68,29 @@ class AdminOfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final description = offer.description;
-    final stylistName = offer.stylist?.name;
     final isActive = offer.status == OfferStatus.active;
+    final subtitle = (description != null && description.isNotEmpty)
+        ? description
+        : 'Valid until ${formatOfferDate(offer.validUntil)}';
+
+    final image = Image.asset(
+      AppImages.forOffer(offer.title),
+      width: 76,
+      height: 76,
+      fit: BoxFit.cover,
+    );
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFF0EFEA)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -81,26 +100,14 @@ class AdminOfferCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.secondary,
-                      AppColors.goldMuted.withValues(alpha: 0.3),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.local_offer_outlined,
-                  size: 24,
-                  color: AppColors.goldMuted,
-                ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: isActive
+                    ? image
+                    : ColorFiltered(
+                        colorFilter: const ColorFilter.matrix(_grayscaleMatrix),
+                        child: Opacity(opacity: 0.72, child: image),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -108,38 +115,89 @@ class AdminOfferCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Text(
                             offer.title,
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.label.copyWith(
-                              fontSize: 15,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
+                              color: isActive
+                                  ? AppColors.textPrimary
+                                  : AppColors.neutralSubtext,
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        OfferStatusBadge(status: offer.status),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.drag_indicator_rounded,
+                          size: 17,
+                          color: Color(0xFF999999),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: const Color(0xFF6B6B6B),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
+                      spacing: 10,
+                      runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _OfferPill(label: offer.targetTier.label),
-                        _OfferMeta(
-                          icon: Icons.event_outlined,
-                          label: 'Valid until ${formatOfferDate(offer.validUntil)}',
-                        ),
-                        if (stylistName != null && stylistName.isNotEmpty)
-                          _OfferMeta(
-                            icon: Icons.person_outline_rounded,
-                            label: stylistName,
+                        if (offer.cashPrice <= 0)
+                          Text(
+                            'FREE',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: isActive
+                                  ? const Color(0xFF9A6300)
+                                  : AppColors.neutralSubtext,
+                            ),
+                          )
+                        else
+                          Text(
+                            formatLkrPrice(offer.cashPrice),
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: isActive
+                                  ? AppColors.textPrimary
+                                  : AppColors.neutralSubtext,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                        if (offer.pointsCost > 0)
+                          Text(
+                            '${offer.pointsCost} WOW pts',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: isActive
+                                  ? const Color(0xFF9A6300)
+                                  : AppColors.neutralSubtext,
+                            ),
+                          )
+                        else if (offer.cashPrice <= 0)
+                          Text(
+                            'Complimentary',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF7A7A7A),
+                            ),
                           ),
                       ],
                     ),
@@ -148,64 +206,82 @@ class AdminOfferCard extends StatelessWidget {
               ),
             ],
           ),
-          if (description != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.bodyMedium.copyWith(
-                fontSize: 13,
-                color: AppColors.neutralSubtext,
-                height: 1.35,
-              ),
-            ),
-          ],
           const SizedBox(height: 12),
+          const Divider(height: 1, color: Color(0xFFF0EFEA)),
+          const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      formatLkrPrice(offer.cashPrice),
-                      style: AppTextStyles.label.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    if (offer.pointsCost > 0)
-                      Text(
-                        '${offer.pointsCost} pts',
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.goldMuted,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
               if (busy)
                 const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.primary,
+                  ),
                 )
-              else ...[
-                TextButton(
-                  key: Key('offer_edit_${offer.offerId}'),
-                  onPressed: onEdit,
-                  child: const Text('Edit'),
-                ),
-                const SizedBox(width: 4),
-                TextButton(
+              else
+                _OfferToggleSwitch(
                   key: Key('offer_toggle_${offer.offerId}'),
-                  onPressed: onToggleStatus,
-                  child: Text(isActive ? 'Deactivate' : 'Activate'),
+                  value: isActive,
+                  onChanged: onToggleStatus == null
+                      ? null
+                      : (_) => onToggleStatus!(),
                 ),
-              ],
+              const SizedBox(width: 10),
+              Text(
+                isActive ? 'Active' : 'Deactivated',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: isActive
+                      ? AppColors.textPrimary
+                      : AppColors.neutralSubtext,
+                ),
+              ),
+              const Spacer(),
+              Material(
+                color: const Color(0xFFF3F2EE),
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  key: Key('offer_edit_${offer.offerId}'),
+                  onTap: busy ? null : onEdit,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFE5E3DD)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 14,
+                          color: isActive
+                              ? AppColors.textPrimary
+                              : AppColors.neutralSubtext,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Edit',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: isActive
+                                ? AppColors.textPrimary
+                                : AppColors.neutralSubtext,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ],
@@ -214,61 +290,68 @@ class AdminOfferCard extends StatelessWidget {
   }
 }
 
-class _OfferPill extends StatelessWidget {
-  final String label;
+class _OfferToggleSwitch extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool>? onChanged;
 
-  const _OfferPill({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.secondary,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: AppTextStyles.caption.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: AppColors.goldMuted,
-        ),
-      ),
-    );
-  }
-}
-
-class _OfferMeta extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _OfferMeta({required this.icon, required this.label});
+  const _OfferToggleSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: AppColors.neutralSubtext),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppTextStyles.caption.copyWith(
-            color: AppColors.neutralSubtext,
+    return Semantics(
+      toggled: value,
+      enabled: onChanged != null,
+      label: value ? 'Deactivate offer' : 'Activate offer',
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeInOut,
+          width: 46,
+          height: 26,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: value ? AppColors.pureBlack : const Color(0xFFE5E5E5),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeInOut,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.14),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
-/// Status + tier filter chips for admin offers.
+/// Status filter chips (`All`, `Active`, `Deactivated`) matching Figma `10 Admin Offers.png`.
 class OfferFilterChips extends StatelessWidget {
   final OfferStatus? selectedStatus;
   final ValueChanged<OfferStatus?> onStatusSelected;
   final OfferTargetTier? selectedTier;
   final ValueChanged<OfferTargetTier?> onTierSelected;
+  final bool showTierRow;
 
   const OfferFilterChips({
     super.key,
@@ -276,6 +359,7 @@ class OfferFilterChips extends StatelessWidget {
     required this.onStatusSelected,
     required this.selectedTier,
     required this.onTierSelected,
+    this.showTierRow = false,
   });
 
   Widget _chip({
@@ -285,28 +369,26 @@ class OfferFilterChips extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: selected ? AppColors.primary : AppColors.cardBackground,
+      color: selected ? AppColors.pureBlack : AppColors.cardBackground,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         key: key,
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.divider,
+              color: selected ? AppColors.pureBlack : const Color(0xFFECEAE4),
             ),
           ),
           child: Text(
             label,
-            style: AppTextStyles.label.copyWith(
-              fontSize: 12,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected
-                  ? AppColors.cardBackground
-                  : AppColors.textPrimary,
+              color: selected ? Colors.white : AppColors.textPrimary,
             ),
           ),
         ),
@@ -346,24 +428,26 @@ class OfferFilterChips extends StatelessWidget {
             }).toList(),
           ),
         ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: tiers.map((tier) {
-              final label = tier?.label ?? 'All Tiers';
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: _chip(
-                  key: Key('offer_tier_chip_$label'),
-                  label: label,
-                  selected: selectedTier == tier,
-                  onTap: () => onTierSelected(tier),
-                ),
-              );
-            }).toList(),
+        if (showTierRow) ...[
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: tiers.map((tier) {
+                final label = tier?.label ?? 'All Tiers';
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _chip(
+                    key: Key('offer_tier_chip_$label'),
+                    label: label,
+                    selected: selectedTier == tier,
+                    onTap: () => onTierSelected(tier),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -532,8 +616,8 @@ class OfferListLoading extends StatelessWidget {
         height: 136,
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.divider),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFF0EFEA)),
         ),
       ),
     );

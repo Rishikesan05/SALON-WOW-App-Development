@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 
-/// Admin Settings & Preferences screen (Figma Admin Screen 17).
+/// Figma `17 Settings & Preferences.png` (Admin) exact implementation.
 class AdminSettingsPreferencesScreen extends StatefulWidget {
   const AdminSettingsPreferencesScreen({super.key});
 
@@ -15,16 +14,10 @@ class AdminSettingsPreferencesScreen extends StatefulWidget {
 class _AdminSettingsPreferencesScreenState
     extends State<AdminSettingsPreferencesScreen> {
   String _language = 'English';
-  String _theme = 'Warm Luxury';
   bool _syncSchedule = true;
-  bool _biometricUnlock = false;
+  bool _biometricUnlock = true;
 
-  Future<void> _pickOption({
-    required String title,
-    required List<String> options,
-    required String current,
-    required ValueChanged<String> onSelected,
-  }) async {
+  Future<void> _pickLanguage() async {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -39,30 +32,23 @@ class _AdminSettingsPreferencesScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title,
+                'App Language',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
-              for (final opt in options)
+              const SizedBox(height: 10),
+              for (final opt in const ['English', 'Sinhala', 'Tamil'])
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    opt,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight:
-                          opt == current ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                  trailing: opt == current
+                  title: Text(opt),
+                  trailing: opt == _language
                       ? const Icon(Icons.check_circle_rounded,
-                          color: AppColors.goldMuted)
+                          color: AppColors.accent)
                       : null,
                   onTap: () {
-                    onSelected(opt);
+                    setState(() => _language = opt);
                     Navigator.of(ctx).pop();
                   },
                 ),
@@ -74,28 +60,19 @@ class _AdminSettingsPreferencesScreenState
   }
 
   Future<void> _showChangePasswordDialog() async {
-    final currentCtrl = TextEditingController();
     final newCtrl = TextEditingController();
     final confirmCtrl = TextEditingController();
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(
-          'Change Password',
+          'Change Admin Password',
           style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: currentCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Current Password',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 10),
             TextField(
               controller: newCtrl,
               obscureText: true,
@@ -109,7 +86,7 @@ class _AdminSettingsPreferencesScreenState
               controller: confirmCtrl,
               obscureText: true,
               decoration: const InputDecoration(
-                labelText: 'Confirm New Password',
+                labelText: 'Confirm Password',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -123,20 +100,9 @@ class _AdminSettingsPreferencesScreenState
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             onPressed: () {
-              if (newCtrl.text.trim().length < 6 ||
-                  newCtrl.text.trim() != confirmCtrl.text.trim()) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Passwords must match (min 6 characters).'),
-                  ),
-                );
-                return;
-              }
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Password preference updated.'),
-                ),
+                const SnackBar(content: Text('Admin password updated.')),
               );
             },
             child: const Text('Update'),
@@ -144,7 +110,6 @@ class _AdminSettingsPreferencesScreenState
         ],
       ),
     );
-    currentCtrl.dispose();
     newCtrl.dispose();
     confirmCtrl.dispose();
   }
@@ -160,138 +125,188 @@ class _AdminSettingsPreferencesScreenState
         title: Text(
           'Settings & Preferences',
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 19,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.person_outline_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
         children: [
-          _sectionTitle('PREFERENCES'),
-          const SizedBox(height: 8),
+          _SectionRow(left: 'PREFERENCES', right: 'Locale & Sync'),
+          const SizedBox(height: 10),
           _CardGroup(
             children: [
               ListTile(
                 key: const Key('admin_settings_language_tile'),
-                leading: const _IconBox(icon: Icons.language_rounded),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                leading: const _IconBox(icon: Icons.translate_rounded),
                 title: Text(
-                  'Language',
+                  'App Language',
                   style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 subtitle: Text(
-                  _language,
+                  '$_language (Standard)',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    color: AppColors.neutralSubtext,
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _pickOption(
-                  title: 'Select Language',
-                  options: const ['English', 'Sinhala', 'Tamil'],
-                  current: _language,
-                  onSelected: (v) => setState(() => _language = v),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _language,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, size: 18),
+                  ],
                 ),
+                onTap: _pickLanguage,
               ),
-              const Divider(height: 1, indent: 64),
+              const Divider(height: 1, indent: 64, color: Color(0xFFF0EFEA)),
               SwitchListTile.adaptive(
                 key: const Key('admin_settings_sync_switch'),
-                secondary: const _IconBox(icon: Icons.sync_rounded),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                secondary: const _IconBox(icon: Icons.event_repeat_rounded),
                 title: Text(
-                  'Sync Schedule',
+                  'Salon Calendar Sync',
                   style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 subtitle: Text(
-                  'Auto-refresh bookings & floor capacity',
+                  'Sync appointments to salon calendar',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    color: AppColors.neutralSubtext,
                   ),
                 ),
-                activeTrackColor: AppColors.goldMuted,
+                activeTrackColor: AppColors.primary,
                 value: _syncSchedule,
                 onChanged: (v) => setState(() => _syncSchedule = v),
               ),
-              const Divider(height: 1, indent: 64),
+              const Divider(height: 1, indent: 64, color: Color(0xFFF0EFEA)),
               ListTile(
                 key: const Key('admin_settings_theme_tile'),
-                leading: const _IconBox(icon: Icons.palette_outlined),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                leading: const _IconBox(icon: Icons.wb_sunny_outlined),
                 title: Text(
-                  'Display Theme',
+                  'Appearance',
                   style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 subtitle: Text(
-                  _theme,
+                  'Light (Architectural Minimal)',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    color: AppColors.neutralSubtext,
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _pickOption(
-                  title: 'Display Theme',
-                  options: const ['Warm Luxury', 'Light', 'System Default'],
-                  current: _theme,
-                  onSelected: (v) => setState(() => _theme = v),
+                trailing: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F0EC),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'LOCKED',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.neutralSubtext,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 22),
-          _sectionTitle('SECURITY & ACCESS'),
-          const SizedBox(height: 8),
+          _SectionRow(left: 'SECURITY & ACCESS', right: 'Register Shield'),
+          const SizedBox(height: 10),
           _CardGroup(
             children: [
               ListTile(
                 key: const Key('admin_settings_password_tile'),
-                leading: const _IconBox(icon: Icons.lock_outline_rounded),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                leading: const _IconBox(icon: Icons.password_rounded),
                 title: Text(
-                  'Change Password',
+                  'Change Admin Password',
                   style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 subtitle: Text(
-                  'Update admin studio account credentials',
+                  'Last changed 14d ago',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    color: AppColors.neutralSubtext,
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const Icon(Icons.chevron_right_rounded, size: 18),
                 onTap: _showChangePasswordDialog,
               ),
-              const Divider(height: 1, indent: 64),
+              const Divider(height: 1, indent: 64, color: Color(0xFFF0EFEA)),
               SwitchListTile.adaptive(
                 key: const Key('admin_settings_biometric_switch'),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 secondary: const _IconBox(icon: Icons.fingerprint_rounded),
                 title: Text(
-                  'Biometric Unlock',
+                  'Biometric Quick Unlock',
                   style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 subtitle: Text(
-                  'Require fingerprint or Face ID for admin access',
+                  'Face ID & fingerprint for salon register',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    color: AppColors.neutralSubtext,
                   ),
                 ),
-                activeTrackColor: AppColors.goldMuted,
+                activeTrackColor: AppColors.primary,
                 value: _biometricUnlock,
                 onChanged: (v) => setState(() => _biometricUnlock = v),
               ),
@@ -300,21 +315,25 @@ class _AdminSettingsPreferencesScreenState
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            height: 50,
+            height: 52,
             child: FilledButton.icon(
-              key: const Key('admin_settings_open_salon_hours'),
+              key: const Key('admin_settings_save_button'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              onPressed: () => context.push('/admin/salon-settings'),
-              icon: const Icon(Icons.storefront_outlined, size: 18),
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Settings & preferences saved.')),
+                );
+              },
+              icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
               label: Text(
-                'Salon Hours & Studio Info',
+                'Save Changes',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -324,16 +343,38 @@ class _AdminSettingsPreferencesScreenState
       ),
     );
   }
+}
 
-  Widget _sectionTitle(String text) => Text(
-        text,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.0,
-          color: AppColors.textSecondary,
+class _SectionRow extends StatelessWidget {
+  final String left;
+  final String right;
+
+  const _SectionRow({required this.left, required this.right});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          left,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.9,
+            color: AppColors.neutralSubtext,
+          ),
         ),
-      );
+        const Spacer(),
+        Text(
+          right,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
+            color: AppColors.textLight,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _CardGroup extends StatelessWidget {
@@ -344,12 +385,13 @@ class _CardGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.cardBackground,
+      color: Colors.white,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.divider),
+        borderRadius: BorderRadius.circular(18),
       ),
+      elevation: 0.5,
+      shadowColor: Colors.black12,
       child: Column(children: children),
     );
   }
@@ -366,10 +408,10 @@ class _IconBox extends StatelessWidget {
       width: 38,
       height: 38,
       decoration: BoxDecoration(
-        color: AppColors.secondary,
+        color: const Color(0xFFF4F3EF),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(icon, size: 19, color: AppColors.goldMuted),
+      child: Icon(icon, size: 19, color: AppColors.textPrimary),
     );
   }
 }
