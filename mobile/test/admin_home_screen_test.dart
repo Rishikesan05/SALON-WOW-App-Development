@@ -220,18 +220,18 @@ Future<void> _pumpAdminHome(
 }
 
 void main() {
-  testWidgets('Admin Home renders greeting, summary, quick actions and sections',
+  testWidgets('Admin Home renders greeting, operations card, pending and schedule',
       (tester) async {
     final repo = _FakeAdminAppointmentsRepository();
     await _pumpAdminHome(tester, repo);
 
     expect(find.byType(AdminHomeScreen), findsOneWidget);
-    expect(find.text('Quick Actions'), findsOneWidget);
-    expect(find.text('Pending Requests'), findsAtLeastNWidgets(1));    expect(find.text("Today's Schedule"), findsOneWidget);
-    expect(find.byKey(const Key('admin_quick_action_Services')), findsOneWidget);
-    expect(find.byKey(const Key('admin_quick_action_Appointments')),
-        findsOneWidget);
-    expect(find.byType(AdminAppointmentCard), findsNWidgets(2));
+    expect(find.byKey(const Key('admin_home_operations_card')), findsOneWidget);
+    expect(find.byKey(const Key('admin_home_block_day_button')), findsOneWidget);
+    expect(find.text('Pending Requests'), findsAtLeastNWidgets(1));
+    expect(find.text("Today's Schedule"), findsOneWidget);
+    expect(find.byKey(const Key('admin_appt_card_apt-p1')), findsOneWidget);
+    expect(find.byKey(const Key('admin_today_card_apt-c1')), findsOneWidget);
   });
 
   testWidgets('Accepts a pending request from Admin Home', (tester) async {

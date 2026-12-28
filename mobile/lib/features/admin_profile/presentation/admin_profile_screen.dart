@@ -6,247 +6,427 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/admin_profile_providers.dart';
+import '../data/admin_profile_models.dart';
 import 'admin_salon_settings_screen.dart';
 import 'admin_settings_preferences_screen.dart';
 
-/// Admin Profile Hub (Figma Admin Screen 13 & Logout Confirmation Screen 18).
+/// Figma `13 Admin profile.png` & `18 Logout.png` exact implementation.
 class AdminProfileScreen extends ConsumerWidget {
   const AdminProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(sessionProvider)?.user;
     final salonAsync = ref.watch(adminSalonSettingsProvider);
+    final salon = salonAsync.valueOrNull ??
+        const SalonSettingsModel(
+          salonId: '',
+          name: 'Salon WOW',
+          phone: '+94 77 123 4567',
+          address: 'Pambahinna, Belihuloya, Ratnapura',
+          city: 'Belihuloya',
+          opensAt: '09:00',
+          closesAt: '19:00',
+        );
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
       bottomNavigationBar: const AdminBottomNavBar(currentIndex: 4),
-      appBar: AppBar(
-        backgroundColor: AppColors.canvas,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          'Admin Profile',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          IconButton(
-            key: const Key('admin_profile_notifications_button'),
-            tooltip: 'Notifications & Broadcasts',
-            onPressed: () => context.push('/admin/notifications'),
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-        children: [
-          _buildProfileHeader(
-            name: user?.fullName ?? 'Salon WOW Admin',
-            email: user?.email ?? 'admin@salonwow.lk',
-            phone: user?.phone ?? '+94771234567',
-            salonSubtitle: salonAsync.maybeWhen(
-              data: (s) => '${s.name} · ${s.opensAt} - ${s.closesAt}',
-              orElse: () => 'Salon WOW · Pambahinna',
-            ),
-          ),
-          const SizedBox(height: 20),
-          _buildSectionLabel('SALON CONFIGURATION'),
-          const SizedBox(height: 8),
-          _AdminMenuTile(
-            key: const Key('admin_profile_salon_settings_tile'),
-            icon: Icons.storefront_outlined,
-            title: 'Salon Settings & Working Hours',
-            subtitle: 'Update address, phone, opening & closing hours',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AdminSalonSettingsScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _AdminMenuTile(
-            key: const Key('admin_profile_policy_editor_tile'),
-            icon: Icons.policy_outlined,
-            title: 'Policy Editor',
-            subtitle: 'Booking, cancellation, loyalty & privacy policies',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AdminPolicyEditorScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _AdminMenuTile(
-            key: const Key('admin_profile_settings_preferences_tile'),
-            icon: Icons.tune_rounded,
-            title: 'Settings & Preferences',
-            subtitle: 'Language, schedule sync, display theme & security',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AdminSettingsPreferencesScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _AdminMenuTile(
-            key: const Key('admin_profile_wow_points_tile'),
-            icon: Icons.stars_rounded,
-            title: 'WOW Points System',
-            subtitle: 'Reward tiers, conversion rules & customer balances',
-            onTap: () => context.push('/admin/loyalty'),
-          ),
-          const SizedBox(height: 20),
-          _buildSectionLabel('OPERATIONS SHORTCUTS'),
-          const SizedBox(height: 8),
-          _AdminMenuTile(
-            key: const Key('admin_profile_services_tile'),
-            icon: Icons.content_cut_rounded,
-            title: 'Manage Services',
-            subtitle: 'Edit catalog categories, LKR pricing & duration',
-            onTap: () => context.push('/admin/services'),
-          ),
-          const SizedBox(height: 10),
-          _AdminMenuTile(
-            key: const Key('admin_profile_stylists_tile'),
-            icon: Icons.people_outline_rounded,
-            title: 'Stylist Management',
-            subtitle: 'Floor capacity, specializations & active status',
-            onTap: () => context.push('/admin/stylists'),
-          ),
-          const SizedBox(height: 10),
-          _AdminMenuTile(
-            key: const Key('admin_profile_schedule_tile'),
-            icon: Icons.event_busy_rounded,
-            title: 'Schedule Blocks',
-            subtitle: 'Holidays, maintenance & stylist leave windows',
-            onTap: () => context.push('/admin/schedule-blocks'),
-          ),
-          const SizedBox(height: 10),
-          _AdminMenuTile(
-            key: const Key('admin_profile_offers_tile'),
-            icon: Icons.local_offer_outlined,
-            title: 'Manage Offers',
-            subtitle: 'Promotional packages & WOW Points redemptions',
-            onTap: () => context.push('/admin/offers'),
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: OutlinedButton.icon(
-              key: const Key('admin_profile_logout_button'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.error,
-                side: const BorderSide(color: AppColors.error),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: () => _confirmLogout(context, ref),
-              icon: const Icon(Icons.logout_rounded, size: 18),
-              label: Text(
-                'Sign Out of Admin',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileHeader({
-    required String name,
-    required String email,
-    required String phone,
-    required String salonSubtitle,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.accent,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              name.isNotEmpty ? name[0].toUpperCase() : 'A',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '$email · $phone',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    color: Colors.white70,
-                  ),
-                ),
-                const SizedBox(height: 6),
+                // Figma Header: ADMIN STUDIO / SALON WOW + Bell + Avatar Circle
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Colors.white12,
-                    borderRadius: BorderRadius.circular(20),
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+                  color: AppColors.canvas,
+                  child: Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ADMIN STUDIO',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.1,
+                              color: AppColors.goldMuted,
+                            ),
+                          ),
+                          Text(
+                            'SALON WOW',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        key: const Key('admin_profile_notifications_button'),
+                        onPressed: () => context.push('/admin/notifications'),
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                          size: 24,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.person_outline_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    salonSubtitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.accent,
-                    ),
+                ),
+
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                    children: [
+                      Center(
+                        child: Text(
+                          'Profile',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Figma Identity Hero Card with 3 inline editable rows
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Container(
+                                      width: 64,
+                                      height: 64,
+                                      alignment: Alignment.center,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Text(
+                                        'WOW',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.accent,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: -2,
+                                      bottom: -2,
+                                      child: Container(
+                                        width: 22,
+                                        height: 22,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.accent,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.verified_rounded,
+                                          size: 13,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              salon.name,
+                                              overflow: TextOverflow.ellipsis,
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          const Icon(
+                                            Icons.check_circle_rounded,
+                                            size: 16,
+                                            color: AppColors.accent,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        salon.phone,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13,
+                                          color: AppColors.neutralSubtext,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.location_on_outlined,
+                                            size: 13,
+                                            color: AppColors.goldMuted,
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Expanded(
+                                            child: Text(
+                                              salon.address,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                fontSize: 12,
+                                                color: AppColors.neutralSubtext,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Divider(
+                                height: 1,
+                                color: Color(0xFFF0EFEA),
+                              ),
+                            ),
+                            _EditableStudioRow(
+                              key: const Key(
+                                'admin_profile_salon_settings_tile',
+                              ),
+                              icon: Icons.storefront_outlined,
+                              label: 'SALON NAME',
+                              value: salon.name,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const AdminSalonSettingsScreen(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _EditableStudioRow(
+                              icon: Icons.call_outlined,
+                              label: 'PHONE NUMBER',
+                              value: salon.phone,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const AdminSalonSettingsScreen(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _EditableStudioRow(
+                              icon: Icons.location_on_outlined,
+                              label: 'ADDRESS',
+                              value: salon.address,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const AdminSalonSettingsScreen(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Figma Menu Navigation List Card (Exact 4 rows)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            _FigmaMenuRow(
+                              key: const Key('admin_profile_stylists_tile'),
+                              icon: Icons.groups_outlined,
+                              title: 'Stylist Management',
+                              subtitle: 'Add, remove & roster stylists',
+                              showPencil: true,
+                              onTap: () => context.push('/admin/stylists'),
+                            ),
+                            const Divider(
+                              height: 1,
+                              indent: 68,
+                              color: Color(0xFFF0EFEA),
+                            ),
+                            _FigmaMenuRow(
+                              key: const Key('admin_profile_wow_points_tile'),
+                              icon: Icons.local_offer_outlined,
+                              title: 'WOW Points System',
+                              subtitle: 'Points rate & customer reward tiers',
+                              showPencil: true,
+                              onTap: () => context.push('/admin/loyalty'),
+                            ),
+                            const Divider(
+                              height: 1,
+                              indent: 68,
+                              color: Color(0xFFF0EFEA),
+                            ),
+                            _FigmaMenuRow(
+                              key: const Key(
+                                'admin_profile_policy_editor_tile',
+                              ),
+                              icon: Icons.verified_user_outlined,
+                              title: 'Customer Privacy & Policy',
+                              subtitle:
+                                  'Review & update customer data policy',
+                              showPencil: true,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const AdminPolicyEditorScreen(),
+                                ),
+                              ),
+                            ),
+                            const Divider(
+                              height: 1,
+                              indent: 68,
+                              color: Color(0xFFF0EFEA),
+                            ),
+                            _FigmaMenuRow(
+                              key: const Key(
+                                'admin_profile_settings_preferences_tile',
+                              ),
+                              icon: Icons.tune_rounded,
+                              title: 'Settings & Preferences',
+                              subtitle: null,
+                              showPencil: false,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const AdminSettingsPreferencesScreen(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Figma Log Out Card
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          key: const Key('admin_profile_logout_button'),
+                          onTap: () => _confirmLogout(context, ref),
+                          borderRadius: BorderRadius.circular(18),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 16,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.logout_rounded,
+                                  size: 20,
+                                  color: AppColors.error,
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  'Log Out',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  'v2.4.1 (Admin Build)',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    color: AppColors.textLight,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionLabel(String label) {
-    return Text(
-      label,
-      style: GoogleFonts.plusJakartaSans(
-        fontSize: 11.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.8,
-        color: AppColors.textSecondary,
+        ),
       ),
     );
   }
@@ -254,21 +434,32 @@ class AdminProfileScreen extends ConsumerWidget {
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Sign out of Admin?'),
-        content: const Text(
-          'You will need to sign in again with administrator credentials to manage Salon WOW.',
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Log Out of Admin Studio?',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        content: Text(
+          'You will be signed out of Salon WOW Admin and returned to the login screen.',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13.5,
+            color: AppColors.neutralSubtext,
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
+            onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancel'),
           ),
           FilledButton(
             key: const Key('admin_logout_confirm_button'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sign Out'),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Log Out'),
           ),
         ],
       ),
@@ -280,72 +471,149 @@ class AdminProfileScreen extends ConsumerWidget {
   }
 }
 
-class _AdminMenuTile extends StatelessWidget {
+class _EditableStudioRow extends StatelessWidget {
   final IconData icon;
-  final String title;
-  final String subtitle;
+  final String label;
+  final String value;
   final VoidCallback onTap;
 
-  const _AdminMenuTile({
+  const _EditableStudioRow({
     super.key,
     required this.icon,
-    required this.title,
-    required this.subtitle,
+    required this.label,
+    required this.value,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.cardBackground,
+      color: const Color(0xFFF6F5F2),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.divider),
-          ),
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: AppColors.primary, size: 20),
-              ),
+              Icon(icon, size: 18, color: AppColors.goldMuted),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      label,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
+                        color: AppColors.neutralSubtext,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      subtitle,
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+              const Icon(
+                Icons.edit_outlined,
+                size: 17,
+                color: AppColors.textPrimary,
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FigmaMenuRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool showPencil;
+  final VoidCallback onTap;
+
+  const _FigmaMenuRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.showPencil,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF4F3EF),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 19, color: AppColors.textPrimary),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: AppColors.neutralSubtext,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (showPencil) ...[
+              const Icon(
+                Icons.edit_outlined,
+                size: 16,
+                color: AppColors.neutralSubtext,
+              ),
+              const SizedBox(width: 4),
+            ],
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.textLight,
+            ),
+          ],
         ),
       ),
     );

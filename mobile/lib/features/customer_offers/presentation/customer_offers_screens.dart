@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_images.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/customer_bottom_nav_bar.dart';
 import '../application/customer_offers_providers.dart';
 import '../data/customer_offer_models.dart';
 import 'widgets/offer_card.dart';
@@ -19,13 +21,20 @@ class CustomerOffersScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const CustomerBottomNavBar(currentIndex: 2),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
-          'Offers & Packages',
-          style: AppTextStyles.heading2,
+        centerTitle: true,
+        title: Text(
+          'OFFERS',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+            color: AppColors.textPrimary,
+          ),
         ),
       ),
       body: SafeArea(
@@ -36,8 +45,25 @@ class CustomerOffersScreen extends ConsumerWidget {
               onRefresh: () async => ref.refresh(customerOffersProvider),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                 children: [
+                  Text(
+                    'Offers & Packages',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Exclusive rituals, discounts, and member rewards',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      color: AppColors.neutralSubtext,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   TextField(
                     key: const Key('customer_offers_search'),
                     onChanged: (value) => ref
@@ -177,140 +203,261 @@ class _OfferDetailBody extends StatelessWidget {
     final savings = selected.savingsAmount;
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 28),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(8),
+        // Figma `26 Offer Details.png` Hero Photo with Amber Badge
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
+            height: 210,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  AppImages.forOffer(selected.title),
+                  fit: BoxFit.cover,
                 ),
-                child: Text(
-                  '${selected.discountPercent.toStringAsFixed(0)}% OFF',
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accent,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                selected.title,
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              if (selected.description.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  selected.description,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (savings > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8, bottom: 2),
-                      child: Text(
-                        'LKR ${original.toStringAsFixed(0)}',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white54,
-                          fontSize: 13,
-                          decoration: TextDecoration.lineThrough,
-                        ),
+                Positioned(
+                  left: 12,
+                  top: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      selected.discountPercent > 0
+                          ? '${selected.discountPercent.toStringAsFixed(0)}% OFF'
+                          : '${selected.wowPoints} WOW PTS',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                  Text(
-                    'LKR ${selected.cashPrice.toStringAsFixed(0)}',
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-              if (savings > 0) ...[
-                const SizedBox(height: 4),
-                Text(
-                  'Save LKR ${savings.toStringAsFixed(0)}',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.success,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
+        Text(
+          selected.title,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        if (selected.description.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            selected.description,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13.5,
+              color: AppColors.neutralSubtext,
+              height: 1.45,
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+
+        // Total Offer Price white card (Figma Exact)
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFECEAE4)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total Offer Price',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: AppColors.neutralSubtext,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'LKR ${selected.cashPrice.toStringAsFixed(0)}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        if (savings > 0) ...[
+                          const SizedBox(width: 8),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text(
+                              'LKR ${original.toStringAsFixed(0)}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                color: AppColors.textLight,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFCEFD3),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  savings > 0
+                      ? 'Save LKR ${savings.toStringAsFixed(0)}'
+                      : '${selected.wowPoints} WOW pts',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.goldMuted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        Text(
+          'Offer Summary',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFECEAE4)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Valid Until',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: AppColors.neutralSubtext,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      formatOfferValidUntil(selected.validUntil),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFECEAE4)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Assigned Stylist',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: AppColors.neutralSubtext,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      selected.stylist?.name.isNotEmpty == true
+                          ? selected.stylist!.name
+                          : 'Salon WOW Team',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
         _Section(
-          title: 'Included Service',
+          title: 'Included Services',
           body: selected.serviceName.isEmpty
               ? 'This offer applies to any eligible salon service.'
               : selected.serviceName,
-        ),
-        if (selected.stylist != null &&
-            selected.stylist!.name.trim().isNotEmpty)
-          _Section(
-            title: 'Assigned Stylist',
-            body:
-                '${selected.stylist!.name}${selected.stylist!.title.isEmpty ? '' : ' · ${selected.stylist!.title}'}',
-          ),
-        _Section(
-          title: 'Valid Until',
-          body: formatOfferValidUntil(selected.validUntil),
         ),
         const _Section(
           title: 'Terms & Conditions',
           body:
               'Applicable for eligible bookings during the offer window.\nFree cancellation up to 4 hours before your appointment.',
         ),
-        const SizedBox(height: 8),
-        const Text('Choose payment', style: AppTextStyles.label),
-        const SizedBox(height: 8),
-        _PaymentTile(
-          icon: Icons.payments_outlined,
-          label: 'Pay LKR ${selected.cashPrice.toStringAsFixed(0)}',
-        ),
-        const SizedBox(height: 8),
-        _PaymentTile(
-          icon: Icons.stars_outlined,
-          label: 'Use ${selected.wowPoints} WOW Points',
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         FilledButton(
           key: const Key('customer_offer_book_button'),
           onPressed: () => context.push('/services'),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.cardBackground,
+            foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
-          child: const Text(
-            'Book with Offer',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Book with Offer',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(Icons.arrow_forward_rounded, size: 18),
+            ],
           ),
         ),
         const SizedBox(height: 8),

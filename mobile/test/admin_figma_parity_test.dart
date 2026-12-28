@@ -48,11 +48,12 @@ void main() {
           find.byKey(const Key('admin_settings_biometric_switch'));
       await tester.ensureVisible(biometricFinder);
       await tester.pumpAndSettle();
+      final before = tester.widget<SwitchListTile>(biometricFinder).value;
       await tester.tap(biometricFinder);
       await tester.pumpAndSettle();
       expect(
         tester.widget<SwitchListTile>(biometricFinder).value,
-        isTrue,
+        !before,
       );
     });
   });

@@ -185,6 +185,8 @@ void main() {
     final repo = _FakeAdminServicesRepository();
     await _pumpAdmin(tester, repo);
 
+    await tester.tap(find.byKey(const Key('admin_services_filter_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('admin_status_active')));
     await tester.pumpAndSettle();
     expect(repo.recordedQueries.last?.isActive, isTrue);
@@ -204,7 +206,7 @@ void main() {
     final repo = _FakeAdminServicesRepository();
     await _pumpAdmin(tester, repo);
 
-    await tester.tap(find.text('Deactivate'));
+    await tester.tap(find.byKey(const Key('admin_service_toggle_s-1')));
     await tester.pumpAndSettle();
 
     expect(repo.deactivateCalls, 1);

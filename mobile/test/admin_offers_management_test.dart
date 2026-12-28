@@ -205,6 +205,9 @@ void main() {
         await tester.tap(find.byKey(const Key('offer_status_chip_All')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('admin_offers_tier_filter_button')));
+    await tester.pumpAndSettle();
+
     final silverChip =
         find.byKey(const Key('offer_tier_chip_Silver Member'));
     await tester.ensureVisible(silverChip);

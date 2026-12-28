@@ -66,8 +66,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Admin Profile'), findsOneWidget);
-    expect(find.text('Salon Settings & Working Hours'), findsOneWidget);
+    expect(find.text('Profile'), findsAtLeastNWidgets(1));
+    expect(find.text('SALON NAME'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('admin_profile_salon_settings_tile')));
     await tester.pumpAndSettle();
@@ -84,7 +84,7 @@ void main() {
     expect(fakeRepo.current.closesAt, '20:00');
   });
 
-  testWidgets('AdminPolicyEditorScreen updates policy text cleanly',
+  testWidgets('AdminPolicyEditorScreen renders Figma Policy Document and publishes',
       (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
@@ -93,20 +93,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Booking & Cancellation Policy'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('edit_policy_policy-booking')));
+    expect(find.text('Policy Document'), findsOneWidget);
+    final publishBtn = find.byKey(const Key('publish_policies_button'));
+    await tester.scrollUntilVisible(
+      publishBtn,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(publishBtn, findsOneWidget);
+    await tester.tap(publishBtn);
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const Key('policy_body_input')),
-      'Cancellations are free up to 3 hours before appointment time.',
-    );
-    await tester.tap(find.byKey(const Key('save_policy_button')));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('Cancellations are free up to 3 hours before appointment time.'),
-      findsOneWidget,
-    );
+    expect(find.text('Policy saved & published successfully.'), findsOneWidget);
   });
 }

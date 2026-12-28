@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
-/// Shared 5-tab floating bottom navigation bar matching Figma Admin NavBar
+/// Floating pill 5-tab Admin bottom navigation matching Figma Admin NavBar
 /// (`01 Admin Home`, `06 Schedule`, `07 Services`, `10 Offers`, `13 Profile`).
 class AdminBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -14,9 +14,9 @@ class AdminBottomNavBar extends StatelessWidget {
   });
 
   static const _items = <({IconData icon, String label, String route})>[
-    (icon: Icons.home_rounded, label: 'Home', route: '/admin/home'),
+    (icon: Icons.home_outlined, label: 'Home', route: '/admin/home'),
     (
-      icon: Icons.calendar_month_rounded,
+      icon: Icons.calendar_today_outlined,
       label: 'Schedule',
       route: '/admin/appointments',
     ),
@@ -47,22 +47,21 @@ class AdminBottomNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),
             child: Container(
-              height: 68,
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              height: 74,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.divider),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(38),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 18,
+                    color: Colors.black.withValues(alpha: 0.10),
+                    blurRadius: 20,
                     offset: const Offset(0, 6),
                   ),
                 ],
@@ -72,44 +71,43 @@ class AdminBottomNavBar extends StatelessWidget {
                   final item = _items[i];
                   final active = i == currentIndex;
                   return Expanded(
-                    child: InkWell(
+                    child: GestureDetector(
                       key: Key('admin_nav_${item.label.toLowerCase()}'),
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => _onTap(context, i),
-                      borderRadius: BorderRadius.circular(18),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        curve: Curves.easeOutCubic,
-                        decoration: BoxDecoration(
-                          color:
-                              active ? AppColors.primary : Colors.transparent,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: active ? 40 : 28,
+                            height: active ? 40 : 28,
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? AppColors.primary
+                                  : Colors.transparent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
                               item.icon,
                               size: 20,
-                              color: active
-                                  ? AppColors.accent
-                                  : AppColors.neutralSubtext,
+                              color:
+                                  active ? Colors.white : AppColors.textPrimary,
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              item.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
-                                fontWeight:
-                                    active ? FontWeight.w700 : FontWeight.w500,
-                                color: active
-                                    ? Colors.white
-                                    : AppColors.neutralSubtext,
-                              ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight:
+                                  active ? FontWeight.w700 : FontWeight.w500,
+                              color: AppColors.textPrimary,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   );
