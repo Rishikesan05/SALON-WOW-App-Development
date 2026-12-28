@@ -13,12 +13,27 @@ final customerOfferTierProvider = StateProvider<OfferTier>(
 );
 final customerOfferSearchProvider = StateProvider<String>((ref) => '');
 
+/// Active Figma category tab filter (`null` represents "All").
+final customerOfferCategoryFilterProvider =
+    StateProvider<CustomerOfferCategory?>((ref) => null);
+
 final customerOffersProvider =
     FutureProvider<List<CustomerOffer>>((ref) async {
   final repository = ref.watch(customerOffersRepositoryProvider);
   final tier = ref.watch(customerOfferTierProvider);
   final query = ref.watch(customerOfferSearchProvider);
   return repository.fetchOffers(tier: tier, query: query);
+});
+
+/// Offers filtered by the active Figma category tab.
+final filteredCustomerOffersProvider =
+    Provider<AsyncValue<List<CustomerOffer>>>((ref) {
+  final async = ref.watch(customerOffersProvider);
+  final category = ref.watch(customerOfferCategoryFilterProvider);
+  return async.whenData((items) {
+    if (category == null) return items;
+    return items.where((o) => o.category == category).toList();
+  });
 });
 
 final customerOfferDetailProvider =
