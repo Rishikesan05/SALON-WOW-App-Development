@@ -13,6 +13,37 @@ final customerProfileProvider =
   CustomerProfileNotifier.new,
 );
 
+final customerPreferencesProvider =
+    NotifierProvider<CustomerPreferencesNotifier, CustomerPreferences>(
+  CustomerPreferencesNotifier.new,
+);
+
+class CustomerPreferencesNotifier extends Notifier<CustomerPreferences> {
+  @override
+  CustomerPreferences build() => const CustomerPreferences();
+
+  void setLanguage(String language) =>
+      state = state.copyWith(language: language);
+
+  void setAppearance(String appearance) =>
+      state = state.copyWith(appearance: appearance);
+
+  void toggleSyncCalendar(bool value) =>
+      state = state.copyWith(syncCalendar: value);
+
+  void toggleNotifications(bool value) =>
+      state = state.copyWith(notificationsEnabled: value);
+
+  void toggleAppointmentReminders(bool value) =>
+      state = state.copyWith(appointmentReminders: value);
+
+  void toggleOffersPromotions(bool value) =>
+      state = state.copyWith(offersPromotions: value);
+
+  void toggleHairCareRituals(bool value) =>
+      state = state.copyWith(hairCareRituals: value);
+}
+
 class CustomerProfileNotifier extends AsyncNotifier<CustomerProfile> {
   @override
   Future<CustomerProfile> build() {
@@ -30,13 +61,33 @@ class CustomerProfileNotifier extends AsyncNotifier<CustomerProfile> {
     required String name,
     required String phone,
     required String email,
+    String? location,
+    String? gender,
   }) async {
+    final previous = state.valueOrNull;
     state = await AsyncValue.guard(
-      () => ref.read(customerProfileRepositoryProvider).updateProfile(
-            name: name,
-            phone: phone,
-            email: email,
-          ),
+      () async {
+        final updated =
+            await ref.read(customerProfileRepositoryProvider).updateProfile(
+                  name: name,
+                  phone: phone,
+                  email: email,
+                  location: location,
+                  gender: gender,
+                );
+        if (previous == null) return updated;
+        return previous.copyWith(
+          name: updated.name.isEmpty ? name.trim() : updated.name,
+          phone: updated.phone.isEmpty ? phone.trim() : updated.phone,
+          email: updated.email.isEmpty ? email.trim() : updated.email,
+          location: location?.trim().isNotEmpty == true
+              ? location!.trim()
+              : updated.location,
+          gender: gender?.trim().isNotEmpty == true
+              ? gender!.trim()
+              : updated.gender,
+        );
+      },
     );
   }
 
@@ -48,5 +99,12 @@ class CustomerProfileNotifier extends AsyncNotifier<CustomerProfile> {
           currentPassword: currentPassword,
           newPassword: newPassword,
         );
+  }
+
+  Future<void> deleteAccount({required String password}) async {
+    await ref
+        .read(customerProfileRepositoryProvider)
+        .deleteAccount(password: password);
+    ref.read(sessionProvider.notifier).clear();
   }
 }

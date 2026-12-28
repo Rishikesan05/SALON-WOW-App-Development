@@ -87,6 +87,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
+                child: FilledButton.icon(
+                  key: const Key('customer_profile_entry_button'),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/profile');
+                  },
+                  icon: const Icon(Icons.person_outline_rounded, size: 18),
+                  label: const Text('View My Profile'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
                 child: OutlinedButton.icon(
                   key: const Key('admin_home_entry_button'),
                   onPressed: () {

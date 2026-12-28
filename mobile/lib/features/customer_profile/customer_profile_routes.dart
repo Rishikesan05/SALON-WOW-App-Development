@@ -1,7 +1,12 @@
 import 'package:go_router/go_router.dart';
 import 'presentation/customer_profile_screens.dart';
 
-/// Modular GoRouter entries for Customer Profile, Settings, Privacy, and Account Management.
+/// Modular GoRouter entries for Customer Profile (Screens 28-33):
+///   /profile          - Customer Profile (Screen 28, Logout modal Screen 33)
+///   /profile/edit     - Edit Profile (Screen 29)
+///   /profile/settings - Settings & Preferences (Screen 30)
+///   /profile/delete   - Delete Account (Screen 31)
+///   /profile/privacy  - Privacy Policy (Screen 32)
 final List<GoRoute> customerProfileRoutes = [
   GoRoute(
     path: '/profile',
