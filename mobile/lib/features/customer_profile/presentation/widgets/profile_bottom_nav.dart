@@ -15,8 +15,8 @@ class ProfileBottomNav extends StatelessWidget {
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home', '/home'),
     (Icons.content_cut_rounded, Icons.content_cut_rounded, 'Services', '/services'),
-    (Icons.local_offer_outlined, Icons.local_offer_rounded, 'Offers', '/offers'),
-    (Icons.calendar_today_outlined, Icons.calendar_today_rounded, 'Booking', '/bookings'),
+    (Icons.local_offer_outlined, Icons.local_offer_rounded, 'Offers', '/customer/offers'),
+    (Icons.calendar_today_outlined, Icons.calendar_today_rounded, 'Bookings', '/bookings'),
     (Icons.person_outline_rounded, Icons.person_rounded, 'Profile', '/profile'),
   ];
 

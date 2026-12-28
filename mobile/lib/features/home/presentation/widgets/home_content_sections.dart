@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../booking/data/booking_models.dart';
+import '../../../customer_offers/data/customer_offer_models.dart';
 import '../../../services/data/service_models.dart';
 
 /// Section heading with optional trailing action (e.g. "See all").
@@ -389,14 +390,40 @@ class PopularServicesList extends StatelessWidget {
   }
 }
 
-/// Featured promotion card (sample offer).
+/// Featured promotion card (live first offer when signed in, fallback otherwise).
 class SpecialOfferCard extends StatelessWidget {
   final VoidCallback onClaim;
+  final CustomerOffer? offer;
 
-  const SpecialOfferCard({super.key, required this.onClaim});
+  const SpecialOfferCard({
+    super.key,
+    required this.onClaim,
+    this.offer,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final badge = offer != null
+        ? (offer!.discountPercent > 0
+            ? '${offer!.discountPercent.toStringAsFixed(0)}% OFF OFFER'
+            : '${offer!.wowPoints} WOW POINTS')
+        : '15% OFF MIDWEEK';
+    final title = offer?.title ?? 'Midweek Styling Ritual';
+    final desc = offer?.description.isNotEmpty == true
+        ? offer!.description
+        : 'Book any cut & treatment package on Wednesdays for a curated signature refresh.';
+    final validLabel = offer != null
+        ? formatOfferValidUntil(offer!.validUntil)
+        : 'Valid until Oct 15';
+    final imgAsset = offer != null
+        ? AppImages.forOffer(offer!.title)
+        : AppImages.spaTreatment;
+    final tagShort = offer != null
+        ? (offer!.discountPercent > 0
+            ? '-${offer!.discountPercent.toStringAsFixed(0)}%'
+            : 'LKR ${offer!.cashPrice.toStringAsFixed(0)}')
+        : '-15%';
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(),
@@ -415,7 +442,7 @@ class SpecialOfferCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    '15% OFF MIDWEEK',
+                    badge,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -425,7 +452,7 @@ class SpecialOfferCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Midweek Styling Ritual',
+                  title,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -433,7 +460,9 @@ class SpecialOfferCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Book any cut & treatment package on Wednesdays for a curated signature refresh.',
+                  desc,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     color: AppColors.neutralSubtext,
@@ -447,7 +476,7 @@ class SpecialOfferCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'Valid until Oct 15',
+                      validLabel,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         color: AppColors.neutralSubtext,
@@ -478,7 +507,7 @@ class SpecialOfferCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image.asset(
-                    AppImages.spaTreatment,
+                    imgAsset,
                     fit: BoxFit.cover,
                   ),
                   Container(color: Colors.black.withValues(alpha: 0.25)),
@@ -491,9 +520,9 @@ class SpecialOfferCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '-15%',
+                        tagShort,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: AppColors.accent,
                         ),
