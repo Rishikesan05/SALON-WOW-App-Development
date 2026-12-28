@@ -24,6 +24,8 @@ class CustomerProfileRepository {
     required String name,
     required String phone,
     required String email,
+    String? location,
+    String? gender,
   }) async {
     try {
       final response = await _apiClient.patch(
@@ -32,6 +34,8 @@ class CustomerProfileRepository {
           'name': name.trim(),
           'phone': phone.trim(),
           'email': email.trim(),
+          if (location != null) 'location': location.trim(),
+          if (gender != null) 'gender': gender.trim(),
         },
       );
       if (response.data is Map) {
@@ -39,9 +43,28 @@ class CustomerProfileRepository {
           Map<String, dynamic>.from(response.data as Map),
         );
       }
-      return CustomerProfile(name: name, phone: phone, email: email);
+      return CustomerProfile(
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        location: location?.trim() ?? 'Pambahinna, Belihuloya',
+        gender: gender?.trim() ?? 'Male',
+      );
     } on DioException catch (error) {
       throw CustomerProfileException(_message(error, 'Unable to update profile.'));
+    }
+  }
+
+  Future<void> deleteAccount({required String password}) async {
+    try {
+      await _apiClient.delete(
+        '/users/profile',
+        data: {'password': password},
+      );
+    } on DioException catch (error) {
+      throw CustomerProfileException(
+        _message(error, 'Unable to delete account. Please verify your password.'),
+      );
     }
   }
 
