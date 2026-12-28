@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../booking/data/booking_models.dart';
 import '../../../services/data/service_models.dart';
 
@@ -288,7 +289,7 @@ class PopularServicesList extends StatelessWidget {
           final String name;
           final String duration;
           final String price;
-          final IconData icon;
+          final String imageAsset;
           final VoidCallback tapHandler;
 
           if (useLive) {
@@ -296,7 +297,10 @@ class PopularServicesList extends StatelessWidget {
             name = svc.name;
             duration = '${svc.durationMinutes} min';
             price = 'LKR ${svc.price.toStringAsFixed(0)}';
-            icon = _iconForCategory(svc.category);
+            imageAsset = AppImages.forService(
+              name: svc.name,
+              category: svc.category.name,
+            );
             tapHandler = onSelectService != null
                 ? () => onSelectService!(svc)
                 : onAdd;
@@ -305,7 +309,7 @@ class PopularServicesList extends StatelessWidget {
             name = s.name;
             duration = s.duration;
             price = s.price;
-            icon = s.icon;
+            imageAsset = AppImages.forService(name: s.name);
             tapHandler = onAdd;
           }
 
@@ -316,16 +320,14 @@ class PopularServicesList extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 76,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFEFE6D8), Color(0xFFD7C2A4)],
-                    ),
-                    borderRadius: BorderRadius.circular(10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    imageAsset,
+                    height: 82,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
                   ),
-                  child: Icon(icon, size: 32, color: Colors.white),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -467,26 +469,39 @@ class SpecialOfferCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.secondary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.spa_rounded, size: 20, color: AppColors.goldMuted),
-                const SizedBox(height: 4),
-                Text(
-                  '-15%',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 78,
+              height: 92,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    AppImages.spaTreatment,
+                    fit: BoxFit.cover,
                   ),
-                ),
-              ],
+                  Container(color: Colors.black.withValues(alpha: 0.25)),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        '-15%',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -509,51 +524,59 @@ class AboutSalonCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 150,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFD9C4A5), Color(0xFF8B6F47)],
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Stack(
-              children: [
-                const Center(
-                  child: Icon(Icons.storefront_rounded,
-                      size: 52, color: Colors.white70),
-                ),
-                Positioned(
-                  left: 10,
-                  bottom: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 162,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    AppImages.salonInterior,
+                    fit: BoxFit.cover,
+                  ),
+                  Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.star_rounded,
-                            size: 14, color: AppColors.accent),
-                        const SizedBox(width: 4),
-                        Text(
-                          '4.9 (184 reviews)',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.55),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    left: 10,
+                    bottom: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded,
+                              size: 14, color: AppColors.accent),
+                          const SizedBox(width: 4),
+                          Text(
+                            '4.9 (184 reviews)',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),

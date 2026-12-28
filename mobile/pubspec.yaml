@@ -22,7 +22,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/salon_wow_logo.png
+    - assets/images/
     - assets/icons/arrow_right.svg
     - assets/icons/error_exclamation.svg
     - assets/icons/error_x.svg
