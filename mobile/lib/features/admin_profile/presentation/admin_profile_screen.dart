@@ -320,7 +320,7 @@ class AdminProfileScreen extends ConsumerWidget {
                               title: 'WOW Points System',
                               subtitle: 'Points rate & customer reward tiers',
                               showPencil: true,
-                              onTap: () => context.push('/admin/loyalty'),
+                              onTap: () => context.push('/admin/wow-points'),
                             ),
                             const Divider(
                               height: 1,
