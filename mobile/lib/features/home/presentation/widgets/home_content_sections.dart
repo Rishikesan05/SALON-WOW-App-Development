@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../booking/data/booking_models.dart';
+import '../../../services/data/service_models.dart';
 
 /// Section heading with optional trailing action (e.g. "See all").
 class HomeSectionHeader extends StatelessWidget {
@@ -70,14 +72,39 @@ BoxDecoration _cardDecoration() => BoxDecoration(
       ],
     );
 
-/// Next confirmed booking. Sample data until the appointments module is wired.
+/// Next confirmed/pending booking (live from API when signed in, fallback otherwise).
 class UpcomingAppointmentCard extends StatelessWidget {
   final VoidCallback onViewDetails;
+  final CustomerAppointment? appointment;
 
-  const UpcomingAppointmentCard({super.key, required this.onViewDetails});
+  const UpcomingAppointmentCard({
+    super.key,
+    required this.onViewDetails,
+    this.appointment,
+  });
+
+  String _initials(String name) {
+    final parts =
+        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'SW';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final title = appointment?.serviceName ?? 'Classic Haircut & Styling';
+    final statusLabel = appointment?.status.label ?? 'Confirmed';
+    final timeLabel = appointment != null
+        ? '${appointment!.formattedDate} • ${appointment!.formattedTime}'
+        : 'Tomorrow, 25 Sep • 10:30 AM';
+    final stylistTitle = appointment?.stylistTitle.isNotEmpty == true
+        ? appointment!.stylistTitle
+        : 'Master Stylist';
+    final stylistName = appointment?.stylistName.isNotEmpty == true
+        ? appointment!.stylistName
+        : 'Kavinda M.';
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(),
@@ -88,7 +115,7 @@ class UpcomingAppointmentCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Classic Haircut & Styling',
+                  title,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -104,7 +131,7 @@ class UpcomingAppointmentCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Confirmed',
+                  statusLabel,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -122,7 +149,7 @@ class UpcomingAppointmentCard extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'Tomorrow, 25 Sep • 10:30 AM',
+                  timeLabel,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
@@ -150,7 +177,7 @@ class UpcomingAppointmentCard extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Text(
-                    'KM',
+                    _initials(stylistName),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -163,14 +190,14 @@ class UpcomingAppointmentCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Master Stylist',
+                        stylistTitle,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           color: AppColors.neutralSubtext,
                         ),
                       ),
                       Text(
-                        'Kavinda M.',
+                        stylistName,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -219,22 +246,69 @@ const List<_ServiceSample> _popularServices = [
   _ServiceSample('Beard Trim', '20 min', 'LKR 1,200', Icons.face_6_rounded),
 ];
 
-/// Horizontally scrolling popular service cards (sample catalog).
+/// Horizontally scrolling popular service cards (live API when available, fallback otherwise).
 class PopularServicesList extends StatelessWidget {
   final VoidCallback onAdd;
+  final List<SalonService>? services;
+  final ValueChanged<SalonService>? onSelectService;
 
-  const PopularServicesList({super.key, required this.onAdd});
+  const PopularServicesList({
+    super.key,
+    required this.onAdd,
+    this.services,
+    this.onSelectService,
+  });
+
+  IconData _iconForCategory(ServiceCategory category) {
+    switch (category) {
+      case ServiceCategory.men:
+        return Icons.face_6_rounded;
+      case ServiceCategory.women:
+        return Icons.auto_awesome_rounded;
+      case ServiceCategory.kids:
+        return Icons.child_care_rounded;
+      case ServiceCategory.unisex:
+        return Icons.content_cut_rounded;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final live = services;
+    final useLive = live != null && live.isNotEmpty;
+    final count = useLive ? (live.length > 6 ? 6 : live.length) : _popularServices.length;
+
     return SizedBox(
-      height: 214,
+      height: 218,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _popularServices.length,
+        itemCount: count,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, i) {
-          final s = _popularServices[i];
+          final String name;
+          final String duration;
+          final String price;
+          final IconData icon;
+          final VoidCallback tapHandler;
+
+          if (useLive) {
+            final svc = live[i];
+            name = svc.name;
+            duration = '${svc.durationMinutes} min';
+            price = 'LKR ${svc.price.toStringAsFixed(0)}';
+            icon = _iconForCategory(svc.category);
+            tapHandler = onSelectService != null
+                ? () => onSelectService!(svc)
+                : onAdd;
+          } else {
+            final s = _popularServices[i];
+            name = s.name;
+            duration = s.duration;
+            price = s.price;
+            icon = s.icon;
+            tapHandler = onAdd;
+          }
+
           return Container(
             width: 170,
             padding: const EdgeInsets.all(10),
@@ -243,7 +317,7 @@ class PopularServicesList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  height: 78,
+                  height: 76,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
@@ -251,13 +325,15 @@ class PopularServicesList extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(s.icon, size: 32, color: Colors.white),
+                  child: Icon(icon, size: 32, color: Colors.white),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  s.name,
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -268,7 +344,7 @@ class PopularServicesList extends StatelessWidget {
                         size: 12, color: AppColors.neutralSubtext),
                     const SizedBox(width: 4),
                     Text(
-                      s.duration,
+                      duration,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         color: AppColors.neutralSubtext,
@@ -281,15 +357,15 @@ class PopularServicesList extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        s.price,
+                        price,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
+                          fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                     GestureDetector(
-                      onTap: onAdd,
+                      onTap: tapHandler,
                       child: Container(
                         width: 28,
                         height: 28,
