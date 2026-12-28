@@ -75,12 +75,18 @@ void main() {
         fullName: 'Kasun Perera',
         phone: '+94771234567',
         email: 'kasun@example.com',
+        gender: Gender.male,
+        city: 'Belihuloya',
+        password: 'Password123!',
       );
 
       final json = draft.toJson();
       expect(json['full_name'], 'Kasun Perera');
       expect(json['phone'], '+94771234567');
       expect(json['email'], 'kasun@example.com');
+      expect(json['gender'], 'MALE');
+      expect(json['city_location'], 'Belihuloya');
+      expect(json['password'], 'Password123!');
     });
   });
 }

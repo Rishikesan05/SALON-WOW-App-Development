@@ -3,11 +3,17 @@ import 'package:flutter/foundation.dart';
 /// API configuration constants.
 /// Automatically selects localhost for Web/Desktop/iOS and 10.0.2.2 for Android emulator.
 abstract class ApiConstants {
-  // ─── Development ───
+  // Optional compile-time override for Render production deployment:
+  // flutter run --dart-define=API_BASE_URL=https://salon-wow-api.onrender.com/api
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  // ─── Development / Production Base URL ───
   // Web, Desktop, and iOS simulator reach host localhost directly.
   // Android emulator uses 10.0.2.2 to reach host machine's localhost.
-  // Physical device: replace with your machine's LAN IP (e.g., http://192.168.x.x:3000/api).
   static String get baseUrl {
+    if (_envBaseUrl.isNotEmpty) {
+      return _envBaseUrl;
+    }
     if (kIsWeb) {
       return 'http://localhost:3000/api';
     }

@@ -28,16 +28,14 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     (Icons.person_outline_rounded, 'Profile'),
   ];
 
-  void _soon(String what) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what is coming soon.')));
-  }
-
   void _onTab(int i) {
     if (i == 0) return;
     if (i == 1) {
       context.push('/services');
+      return;
+    }
+    if (i == 2) {
+      context.push('/customer/offers');
       return;
     }
     if (i == 3) {
@@ -48,7 +46,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       _showProfileSheet();
       return;
     }
-    _soon(_tabs[i].$2);
   }
 
   void _showProfileSheet() {
@@ -208,7 +205,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
                   children: [
                     HomeTopBar(
-                      onNotifications: () => _soon('Notifications'),
+                      onNotifications: () => context.push('/notifications'),
                       onProfile: _showProfileSheet,
                     ),
                     const SizedBox(height: 12),
@@ -220,7 +217,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     const SizedBox(height: 16),
                     AiRecommendationCard(
                       credits: user?.aiCredits ?? 0,
-                      onTry: () => _soon('AI Hair Recommendation'),
+                      onTry: () => context.push('/ai-recommend'),
                     ),
                     const SizedBox(height: 24),
                     const HomeSectionHeader(
@@ -247,11 +244,15 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                       action: 'Limited season',
                     ),
                     const SizedBox(height: 12),
-                    SpecialOfferCard(onClaim: () => _soon('Offers')),
+                    SpecialOfferCard(
+                      onClaim: () => context.push('/customer/offers'),
+                    ),
                     const SizedBox(height: 24),
                     const HomeSectionHeader(title: 'About SALON WOW'),
                     const SizedBox(height: 12),
-                    AboutSalonCard(onAction: _soon),
+                    AboutSalonCard(
+                      onAction: (_) => context.push('/salon-details'),
+                    ),
                   ],
                 ),
                 Positioned(

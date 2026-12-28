@@ -72,7 +72,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           );
       ref.read(sessionProvider.notifier).setSession(session);
       if (!mounted) return;
-      context.go('/home');
+      final isAdmin = session.user.role.trim().toUpperCase() == 'ADMIN';
+      context.go(isAdmin ? '/admin/home' : '/home');
     } on AuthException catch (e) {
       if (!mounted) return;
       if (e.type == AuthFailureType.accountNotFound) {
