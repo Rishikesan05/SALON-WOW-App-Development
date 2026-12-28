@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../application/customer_profile_providers.dart';
 import 'widgets/change_password_sheet.dart';
+import 'widgets/delete_account_widgets.dart';
 import 'widgets/edit_profile_widgets.dart';
 import 'widgets/last_stylist_rebook_card.dart';
 import 'widgets/preference_picker_sheet.dart';
@@ -549,33 +550,175 @@ class PrivacyPolicyScreen extends StatelessWidget {
   }
 }
 
-class DeleteAccountScreen extends StatelessWidget {
+/// Screen 31 - Delete Account.
+class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
+
+  @override
+  ConsumerState<DeleteAccountScreen> createState() =>
+      _DeleteAccountScreenState();
+}
+
+class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
+  final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _deleting = false;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmDelete() async {
+    final password = _passwordController.text;
+    if (password.trim().isEmpty) {
+      setState(() => _errorText = 'Please enter your current password.');
+      return;
+    }
+    setState(() {
+      _deleting = true;
+      _errorText = null;
+    });
+    try {
+      await ref
+          .read(customerProfileProvider.notifier)
+          .deleteAccount(password: password);
+      if (mounted) context.go('/login');
+    } catch (e) {
+      if (mounted) setState(() => _errorText = e.toString());
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Delete account')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Text(
-              'Deleting your account removes access to your booking history and WOW Points.',
-              textAlign: TextAlign.center,
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.error,
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Column(
+              children: [
+                const ProfileTopBar(title: 'Delete Account'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 58,
+                          height: 58,
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.person_remove_outlined,
+                            size: 26,
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Delete Your Account',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'This action is permanent and cannot be undone.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5,
+                          color: const Color(0xFF8C877E),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      const DeleteAccountLossCard(),
+                      const SizedBox(height: 14),
+                      DeletePasswordCard(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        errorText: _errorText,
+                        onToggleObscure: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        height: 50,
+                        child: FilledButton.icon(
+                          key: const Key('delete_account_confirm_button'),
+                          onPressed: _deleting ? null : _confirmDelete,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.errorMaterial,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: _deleting
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
+                                ),
+                          label: Text(
+                            _deleting
+                                ? 'Deleting...'
+                                : 'Permanently Delete Account',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 48,
+                        child: OutlinedButton(
+                          key: const Key('delete_account_keep_button'),
+                          onPressed: _deleting ? null : () => context.pop(),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppColors.textPrimary,
+                            side: const BorderSide(color: Color(0xFFE6E3DC)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: Text(
+                            'Keep My Account',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                onPressed: () => context.pop(),
-                child: const Text('Confirm delete'),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
