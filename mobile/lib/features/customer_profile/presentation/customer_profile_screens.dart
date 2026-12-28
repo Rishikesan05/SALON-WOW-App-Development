@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../application/customer_profile_providers.dart';
+import 'widgets/edit_profile_widgets.dart';
 import 'widgets/last_stylist_rebook_card.dart';
 import 'widgets/profile_bottom_nav.dart';
 import 'widgets/profile_header_card.dart';
@@ -124,6 +126,7 @@ class CustomerProfileScreen extends ConsumerWidget {
   }
 }
 
+/// Screen 29 - Edit Profile.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -136,89 +139,235 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
+  final _location = TextEditingController();
+  String _gender = 'Male';
   bool _loaded = false;
+  bool _saving = false;
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _email.dispose();
+    _location.dispose();
     super.dispose();
+  }
+
+  void _populate({
+    required String name,
+    required String phone,
+    required String email,
+    required String location,
+    required String gender,
+  }) {
+    _name.text = name;
+    _phone.text = phone;
+    _email.text = email;
+    _location.text = location;
+    _gender = gender == 'Female' ? 'Female' : 'Male';
   }
 
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(customerProfileProvider);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit profile'),
-        backgroundColor: AppColors.canvas,
-      ),
-      body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(error.toString())),
-        data: (item) {
-          if (!_loaded) {
-            _name.text = item.name;
-            _phone.text = item.phone;
-            _email.text = item.email;
-            _loaded = true;
-          }
-          return Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Column(
               children: [
-                TextFormField(
-                  controller: _name,
-                  decoration: const InputDecoration(labelText: 'Full name'),
-                  validator: (value) =>
-                      (value == null || value.trim().length < 2)
-                          ? 'Enter a valid name'
-                          : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const Key('edit_profile_phone'),
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  decoration:
-                      const InputDecoration(labelText: 'Sri Lanka phone'),
-                  validator: (value) {
-                    final phone = value?.trim() ?? '';
-                    return RegExp(r'^(\+94|0)[0-9]{9}$').hasMatch(phone)
-                        ? null
-                        : 'Use a valid Sri Lanka phone number';
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
-                  validator: (value) =>
-                      (value == null || !value.contains('@'))
-                          ? 'Enter a valid email'
-                          : null,
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  key: const Key('edit_profile_save'),
-                  onPressed: () async {
-                    if (!_formKey.currentState!.validate()) return;
-                    await ref.read(customerProfileProvider.notifier).updateProfileData(
-                          name: _name.text,
-                          phone: _phone.text,
-                          email: _email.text,
+                const ProfileTopBar(title: 'Edit Profile'),
+                Expanded(
+                  child: profile.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (error, _) => Center(child: Text(error.toString())),
+                    data: (item) {
+                      if (!_loaded) {
+                        _populate(
+                          name: item.name,
+                          phone: item.phone,
+                          email: item.email,
+                          location: item.location,
+                          gender: item.gender,
                         );
-                    if (context.mounted) context.pop();
-                  },
-                  child: const Text('Save changes'),
+                        _loaded = true;
+                      }
+                      return Form(
+                        key: _formKey,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                          children: [
+                            EditProfileAvatarPicker(
+                              avatarUrl: item.avatarUrl,
+                              initials: item.initials,
+                              onPickPhoto: () {
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Photo upload will be available soon.',
+                                      ),
+                                    ),
+                                  );
+                              },
+                            ),
+                            const SizedBox(height: 22),
+                            const ProfileSectionLabel('Full Name'),
+                            ProfileLabeledTextField(
+                              controller: _name,
+                              leadingIcon: Icons.person_outline_rounded,
+                              hintText: 'Kasun Perera',
+                              validator: (value) =>
+                                  (value == null || value.trim().length < 2)
+                                      ? 'Enter a valid name'
+                                      : null,
+                            ),
+                            const SizedBox(height: 16),
+                            const ProfileSectionLabel('Phone Number'),
+                            ProfilePhoneField(
+                              controller: _phone,
+                              validator: (value) {
+                                final cleaned = (value ?? '')
+                                    .replaceAll(RegExp(r'\s+'), '')
+                                    .trim();
+                                return RegExp(r'^(\+94|0)[0-9]{9}$')
+                                        .hasMatch(cleaned)
+                                    ? null
+                                    : 'Use a valid Sri Lanka phone number';
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                            const ProfileSectionLabel('Email Address'),
+                            ProfileLabeledTextField(
+                              controller: _email,
+                              leadingIcon: Icons.mail_outline_rounded,
+                              hintText: 'kasun.perera@example.com',
+                              keyboardType: TextInputType.emailAddress,
+                              validator: (value) =>
+                                  (value == null || !value.contains('@'))
+                                      ? 'Enter a valid email'
+                                      : null,
+                            ),
+                            const SizedBox(height: 16),
+                            const ProfileSectionLabel('Gender Identity'),
+                            GenderSegmentedToggle(
+                              selected: _gender,
+                              onChanged: (value) =>
+                                  setState(() => _gender = value),
+                            ),
+                            const SizedBox(height: 16),
+                            const ProfileSectionLabel('City / Location'),
+                            ProfileLabeledTextField(
+                              controller: _location,
+                              leadingIcon: Icons.location_on_outlined,
+                              hintText: 'Pambahinna, Belihuloya',
+                              trailing: const Icon(
+                                Icons.my_location_rounded,
+                                size: 18,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(height: 26),
+                            SizedBox(
+                              height: 50,
+                              child: FilledButton(
+                                key: const Key('edit_profile_save'),
+                                onPressed: _saving
+                                    ? null
+                                    : () async {
+                                        if (!_formKey.currentState!.validate()) {
+                                          return;
+                                        }
+                                        setState(() => _saving = true);
+                                        await ref
+                                            .read(customerProfileProvider
+                                                .notifier)
+                                            .updateProfileData(
+                                              name: _name.text,
+                                              phone: _phone.text,
+                                              email: _email.text,
+                                              location: _location.text,
+                                              gender: _gender,
+                                            );
+                                        if (mounted) {
+                                          setState(() => _saving = false);
+                                          if (context.mounted) context.pop();
+                                        }
+                                      },
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppColors.pureBlack,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: _saving
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Save Changes',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 16,
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  _populate(
+                                    name: item.name,
+                                    phone: item.phone,
+                                    email: item.email,
+                                    location: item.location,
+                                    gender: item.gender,
+                                  );
+                                });
+                                context.pop();
+                              },
+                              child: Text(
+                                'Cancel & Revert',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF6B665D),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
