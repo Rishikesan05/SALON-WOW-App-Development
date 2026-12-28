@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../../admin_appointments/application/admin_appointments_providers.dart';
 import '../../admin_appointments/data/admin_appointment_models.dart';
 import '../../admin_appointments/presentation/widgets/admin_appointment_overlays.dart';
@@ -107,6 +108,12 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
         title: const Text('Salon WOW Admin', style: AppTextStyles.heading2),
         actions: [
           IconButton(
+            key: const Key('admin_home_notifications_button'),
+            tooltip: 'Notifications & Broadcasts',
+            onPressed: () => context.push('/admin/notifications'),
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+          IconButton(
             key: const Key('admin_home_profile_button'),
             tooltip: 'Admin Profile',
             onPressed: () => context.push('/admin/profile'),
@@ -114,6 +121,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: const AdminBottomNavBar(currentIndex: 0),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -134,6 +142,83 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 children: [
                   const AdminHomeGreeting(),
+                  const SizedBox(height: 12),
+                  Container(
+                    key: const Key('admin_home_hours_card'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.schedule_rounded,
+                            color: AppColors.accent,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'STUDIO HOURS · OPEN',
+                                style: AppTextStyles.caption.copyWith(
+                                  fontSize: 10.5,
+                                  letterSpacing: 0.9,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.accent,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '09:00 AM – 07:00 PM',
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          key: const Key('admin_home_block_schedule_cta'),
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColors.accent,
+                            foregroundColor: AppColors.primary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () =>
+                              context.push('/admin/schedule-blocks'),
+                          child: const Text(
+                            'Block Time',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   summaryAsync.when(
                     loading: () => const Padding(

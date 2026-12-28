@@ -16,11 +16,130 @@ class AdminWowPointsScreen extends ConsumerStatefulWidget {
 
 class _AdminWowPointsScreenState extends ConsumerState<AdminWowPointsScreen> {
   final _searchCtrl = TextEditingController();
+  int _pointsPerHundredLkr = 10;
+  bool _welcomeBonusEnabled = true;
+  int _goldThreshold = 300;
+  int _platinumThreshold = 1000;
 
   @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _openRulesSheet() async {
+    final rateCtrl = TextEditingController(text: '$_pointsPerHundredLkr');
+    final goldCtrl = TextEditingController(text: '$_goldThreshold');
+    final platCtrl = TextEditingController(text: '$_platinumThreshold');
+    bool bonus = _welcomeBonusEnabled;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'WOW Points Rules & Tiers',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: rateCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Points per LKR 100 spent',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: goldCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Gold Tier (pts)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: platCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Platinum Tier (pts)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Automated Welcome Bonus (+100 pts)'),
+                activeTrackColor: AppColors.goldMuted,
+                value: bonus,
+                onChanged: (v) => setSheet(() => bonus = v),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _pointsPerHundredLkr =
+                          int.tryParse(rateCtrl.text.trim()) ??
+                              _pointsPerHundredLkr;
+                      _goldThreshold = int.tryParse(goldCtrl.text.trim()) ??
+                          _goldThreshold;
+                      _platinumThreshold =
+                          int.tryParse(platCtrl.text.trim()) ??
+                              _platinumThreshold;
+                      _welcomeBonusEnabled = bonus;
+                    });
+                    Navigator.of(ctx).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('WOW Points rules updated.'),
+                      ),
+                    );
+                  },
+                  child: const Text('Save Rules'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    rateCtrl.dispose();
+    goldCtrl.dispose();
+    platCtrl.dispose();
   }
 
   @override
@@ -47,6 +166,89 @@ class _AdminWowPointsScreenState extends ConsumerState<AdminWowPointsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+            child: Container(
+              key: const Key('admin_wow_points_overview_card'),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'LOYALTY ENGINE · LKR 100 = $_pointsPerHundredLkr PTS',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Welcome Bonus: ${_welcomeBonusEnabled ? "+100 pts ON" : "OFF"}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        key: const Key('admin_wow_points_rules_button'),
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          foregroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: _openRulesSheet,
+                        child: const Text(
+                          'Edit Rules',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _TierRulePill(label: 'Silver', range: '0+ pts'),
+                      const SizedBox(width: 6),
+                      _TierRulePill(
+                        label: 'Gold',
+                        range: '$_goldThreshold+ pts',
+                      ),
+                      const SizedBox(width: 6),
+                      _TierRulePill(
+                        label: 'Platinum',
+                        range: '$_platinumThreshold+ pts',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: TextField(
               key: const Key('admin_loyalty_search_field'),
               controller: _searchCtrl,
@@ -474,6 +676,49 @@ class _AdjustPointsSheetState extends State<_AdjustPointsSheet> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TierRulePill extends StatelessWidget {
+  final String label;
+  final String range;
+
+  const _TierRulePill({
+    required this.label,
+    required this.range,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.accent,
+              ),
+            ),
+            Text(
+              range,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10.5,
+                color: Colors.white70,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
