@@ -117,3 +117,44 @@ class CustomerProfileException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Local user preferences for Settings & Preferences (Screen 30).
+class CustomerPreferences {
+  final String language;
+  final bool syncCalendar;
+  final String appearance;
+  final bool notificationsEnabled;
+  final bool appointmentReminders;
+  final bool offersPromotions;
+  final bool hairCareRituals;
+
+  const CustomerPreferences({
+    this.language = 'English',
+    this.syncCalendar = true,
+    this.appearance = 'Light (System)',
+    this.notificationsEnabled = true,
+    this.appointmentReminders = true,
+    this.offersPromotions = false,
+    this.hairCareRituals = true,
+  });
+
+  CustomerPreferences copyWith({
+    String? language,
+    bool? syncCalendar,
+    String? appearance,
+    bool? notificationsEnabled,
+    bool? appointmentReminders,
+    bool? offersPromotions,
+    bool? hairCareRituals,
+  }) {
+    return CustomerPreferences(
+      language: language ?? this.language,
+      syncCalendar: syncCalendar ?? this.syncCalendar,
+      appearance: appearance ?? this.appearance,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      appointmentReminders: appointmentReminders ?? this.appointmentReminders,
+      offersPromotions: offersPromotions ?? this.offersPromotions,
+      hairCareRituals: hairCareRituals ?? this.hairCareRituals,
+    );
+  }
+}
