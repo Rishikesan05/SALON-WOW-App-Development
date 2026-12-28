@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_images.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../../admin_appointments/application/admin_appointments_providers.dart';
@@ -105,7 +106,21 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Salon WOW Admin', style: AppTextStyles.heading2),
+        title: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                AppImages.logo,
+                width: 32,
+                height: 32,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text('SALON WOW', style: AppTextStyles.heading2),
+          ],
+        ),
         actions: [
           IconButton(
             key: const Key('admin_home_notifications_button'),

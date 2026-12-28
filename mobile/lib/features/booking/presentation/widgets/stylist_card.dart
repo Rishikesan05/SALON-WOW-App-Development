@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../data/stylist_model.dart';
 
 /// Card displaying a single Salon WOW stylist on Screen 16 (`Select Stylist`).
@@ -53,16 +54,26 @@ class StylistCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor:
-                        isSelected ? AppColors.pureBlack : AppColors.secondary,
-                    child: Text(
-                      stylist.initials,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: isSelected ? Colors.white : AppColors.goldMuted,
+                  Container(
+                    width: 56,
+                    height: 56,
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.pureBlack
+                            : AppColors.accent,
+                        width: 2,
+                      ),
+                    ),
+                    child: ClipOval(
+                      child: Image.asset(
+                        AppImages.forStylist(
+                          stylist.gender,
+                          name: stylist.name,
+                        ),
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),

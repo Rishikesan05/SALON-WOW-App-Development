@@ -105,7 +105,10 @@ class CustomerOffer {
       ),
       discountPercent: readNum('discount_percent'),
       cashPrice: readNum('cash_price'),
-      wowPoints: readNum('wow_points').toInt(),
+      wowPoints: (nested['wow_points'] != null
+              ? readNum('wow_points')
+              : readNum('points_cost'))
+          .toInt(),
       validUntil: DateTime.tryParse(
         (nested['valid_until'] ??
                 nested['validUntil'] ??

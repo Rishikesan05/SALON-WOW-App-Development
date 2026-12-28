@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../data/stylist_models.dart';
 
@@ -70,27 +71,16 @@ class AdminStylistCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.secondary,
-                      AppColors.goldMuted.withValues(alpha: 0.3),
-                    ],
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  AppImages.forStylist(
+                    stylist.gender.apiValue,
+                    name: stylist.name,
                   ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  stylist.initials,
-                  style: AppTextStyles.heading3.copyWith(
-                    color: AppColors.goldMuted,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  width: 54,
+                  height: 54,
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: 12),

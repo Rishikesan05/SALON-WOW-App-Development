@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_images.dart';
 import '../application/ai_recommend_providers.dart';
 import '../data/ai_recommend_models.dart';
 
@@ -80,80 +81,110 @@ class SalonDetailsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              // Hero Banner
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF1F1D1B), Color(0xFF3A3127)],
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                size: 15,
-                                color: AppColors.accent,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '$ratingText (${salon.reviewCount} reviews)',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.accent,
-                                ),
-                              ),
+              // Hero Banner (real studio photography matching Figma Screen 16)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: SizedBox(
+                  height: 210,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        AppImages.salonInterior,
+                        fit: BoxFit.cover,
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.35),
+                              Colors.black.withValues(alpha: 0.78),
                             ],
                           ),
                         ),
-                        const Spacer(),
-                        Text(
-                          'Est. ${salon.establishedYear}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.55),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.star_rounded,
+                                        size: 15,
+                                        color: AppColors.accent,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '$ratingText (${salon.reviewCount} reviews)',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.accent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    'Est. ${salon.establishedYear}',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11.5,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            Text(
+                              salon.name,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${salon.city} · Unisex Luxury Grooming & Botanical Care',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white.withValues(alpha: 0.85),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      salon.name,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${salon.city} · Unisex Luxury Grooming & Botanical Care',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white70,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -230,7 +261,7 @@ class SalonDetailsScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _StylistHighlightChip(
-                      initials: 'MP',
+                      imageAsset: AppImages.stylistMale,
                       name: 'Mr. Pubudu',
                       role: 'Men\'s Grooming Lead',
                     ),
@@ -238,7 +269,7 @@ class SalonDetailsScreen extends ConsumerWidget {
                   SizedBox(width: 10),
                   Expanded(
                     child: _StylistHighlightChip(
-                      initials: 'Mrs',
+                      imageAsset: AppImages.stylistFemale,
                       name: 'Mrs. Pubudu',
                       role: 'Women\'s Styling & Care',
                     ),
@@ -438,57 +469,58 @@ class _AiRecommendScreenState extends ConsumerState<AiRecommendScreen> {
             ),
             child: Column(
               children: [
-                Container(
-                  height: 148,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: _selectedPhotoSource != null
-                          ? const [Color(0xFF2B2520), Color(0xFF4B3D2C)]
-                          : const [Color(0xFFF3ECE1), Color(0xFFE7DBC8)],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    height: 168,
+                    width: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          AppImages.aiHairHero,
+                          fit: BoxFit.cover,
+                        ),
+                        Container(
+                          color: Colors.black.withValues(
+                            alpha: _selectedPhotoSource != null ? 0.42 : 0.62,
+                          ),
+                        ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              _selectedPhotoSource != null
+                                  ? Icons.face_retouching_natural_rounded
+                                  : Icons.add_a_photo_outlined,
+                              size: 42,
+                              color: AppColors.accent,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _selectedPhotoSource != null
+                                  ? '$_selectedPhotoSource Ready · $_faceShape Face'
+                                  : 'Photo preview',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _selectedPhotoSource != null
+                                  ? 'Facial proportions aligned for analysis'
+                                  : 'Select a selfie source or analyze by profile',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        _selectedPhotoSource != null
-                            ? Icons.face_retouching_natural_rounded
-                            : Icons.add_a_photo_outlined,
-                        size: 46,
-                        color: _selectedPhotoSource != null
-                            ? AppColors.accent
-                            : AppColors.goldMuted,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _selectedPhotoSource != null
-                            ? '$_selectedPhotoSource Ready · $_faceShape Face'
-                            : 'Photo preview',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: _selectedPhotoSource != null
-                              ? Colors.white
-                              : AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _selectedPhotoSource != null
-                            ? 'Facial proportions aligned for analysis'
-                            : 'Select a selfie source or analyze by profile',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: _selectedPhotoSource != null
-                              ? Colors.white70
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -942,12 +974,12 @@ class _StudioInfoCard extends StatelessWidget {
 }
 
 class _StylistHighlightChip extends StatelessWidget {
-  final String initials;
+  final String imageAsset;
   final String name;
   final String role;
 
   const _StylistHighlightChip({
-    required this.initials,
+    required this.imageAsset,
     required this.name,
     required this.role,
   });
@@ -963,16 +995,12 @@ class _StylistHighlightChip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: AppColors.secondary,
-            child: Text(
-              initials,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: AppColors.goldMuted,
-              ),
+          ClipOval(
+            child: Image.asset(
+              imageAsset,
+              width: 38,
+              height: 38,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(width: 10),

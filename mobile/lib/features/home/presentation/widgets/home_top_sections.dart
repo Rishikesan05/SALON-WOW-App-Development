@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../auth/data/auth_models.dart';
 
 /// Loyalty tier maths mirrors the backend (`calculateLoyaltyTier`):
@@ -318,21 +319,28 @@ class AiRecommendationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 128,
+          SizedBox(
+            height: 146,
             width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFE9D8C3), Color(0xFFB98B5E)],
-              ),
-            ),
             child: Stack(
+              fit: StackFit.expand,
               children: [
-                const Center(
-                  child: Icon(Icons.face_retouching_natural_rounded,
-                      size: 56, color: Colors.white70),
+                Image.asset(
+                  AppImages.aiHairHero,
+                  fit: BoxFit.cover,
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.05),
+                        Colors.black.withValues(alpha: 0.45),
+                      ],
+                    ),
+                  ),
                 ),
                 Positioned(
                   left: 12,
@@ -341,7 +349,7 @@ class AiRecommendationCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: Colors.black.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
