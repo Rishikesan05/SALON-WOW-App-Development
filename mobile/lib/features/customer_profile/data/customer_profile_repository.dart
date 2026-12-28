@@ -28,14 +28,18 @@ class CustomerProfileRepository {
     String? gender,
   }) async {
     try {
+      final normalizedGender = gender?.trim().toUpperCase();
+      final validGender =
+          (normalizedGender == 'MALE' || normalizedGender == 'FEMALE')
+              ? normalizedGender
+              : null;
       final response = await _apiClient.patch(
         '/users/profile',
         data: {
-          'name': name.trim(),
-          'phone': phone.trim(),
-          'email': email.trim(),
-          if (location != null) 'location': location.trim(),
-          if (gender != null) 'gender': gender.trim(),
+          if (name.trim().isNotEmpty) 'full_name': name.trim(),
+          if (location != null && location.trim().isNotEmpty)
+            'city_location': location.trim(),
+          if (validGender != null) 'gender': validGender,
         },
       );
       if (response.data is Map) {
