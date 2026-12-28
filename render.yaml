@@ -18,7 +18,8 @@ services:
       npx prisma generate --schema=prisma/schema.prisma &&
       cd backend &&
       npm ci --include=dev &&
-      npx prisma generate --schema=../prisma/schema.prisma &&
+      rm -rf node_modules/.prisma &&
+      cp -r ../node_modules/.prisma node_modules/.prisma &&
       npm run build
     startCommand: >-
       cd backend &&
@@ -27,6 +28,8 @@ services:
       npm run start:prod
     healthCheckPath: /api
     envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
       - key: NODE_ENV
         value: production
       - key: PORT
