@@ -9,6 +9,7 @@ import 'widgets/delete_account_widgets.dart';
 import 'widgets/edit_profile_widgets.dart';
 import 'widgets/last_stylist_rebook_card.dart';
 import 'widgets/preference_picker_sheet.dart';
+import 'widgets/privacy_widgets.dart';
 import 'widgets/profile_bottom_nav.dart';
 import 'widgets/profile_header_card.dart';
 import 'widgets/profile_menu_card.dart';
@@ -525,25 +526,98 @@ class SettingsPreferencesScreen extends ConsumerWidget {
   }
 }
 
+/// Screen 32 - Privacy & Policy.
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy & policy')),
-      body: const Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Your privacy matters',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            SizedBox(height: 12),
-            Text(
-              'Salon WOW uses your profile and booking information only to provide salon services, recommendations, and account support.',
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Column(
+              children: [
+                const ProfileTopBar(title: 'Privacy Policy'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                    children: [
+                      const PrivacyMetaHeader(),
+                      const SizedBox(height: 14),
+                      ProfileSurfaceCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Care & Confidentiality',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'At Salon WOW, your personal grooming notes, appointment records, and hair styling imagery are safeguarded with strict confidentiality and meticulous care.',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12.5,
+                                height: 1.5,
+                                color: const Color(0xFF6B665D),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const PrivacyHighlightCard(
+                        icon: Icons.person_outline_rounded,
+                        iconBgColor: Color(0xFFF1EFEA),
+                        iconColor: AppColors.textPrimary,
+                        title: 'Personal Information',
+                        body:
+                            'Name, contact details, and booking history are securely held purely to coordinate your atelier appointments.',
+                      ),
+                      const SizedBox(height: 10),
+                      PrivacyHighlightCard(
+                        icon: Icons.auto_awesome_outlined,
+                        iconBgColor: AppColors.accent.withValues(alpha: 0.14),
+                        iconColor: AppColors.accent,
+                        title: 'AI Hair Recommendation',
+                        body:
+                            'Photos are processed privately in real-time, never shared or used for public training, and can be purged anytime.',
+                      ),
+                      const SizedBox(height: 10),
+                      const PrivacyHighlightCard(
+                        icon: Icons.verified_user_outlined,
+                        iconBgColor: Color(0xFFF1EFEA),
+                        iconColor: AppColors.textPrimary,
+                        title: 'Your Privacy Rights',
+                        body:
+                            'You retain complete control to review, export, or permanently delete your salon records whenever you choose.',
+                      ),
+                      const SizedBox(height: 18),
+                      const ProfileSectionLabel('Terms & Conditions'),
+                      ProfileSurfaceCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Text(
+                          'By accessing or continuing to use the Salon WOW app and services, you automatically accept and agree to be bound by our Terms of Service and this Privacy Policy. No separate confirmation is required.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            height: 1.5,
+                            color: const Color(0xFF6B665D),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
