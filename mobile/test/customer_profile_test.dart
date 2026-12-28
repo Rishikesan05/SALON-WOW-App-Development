@@ -137,6 +137,11 @@ void main() {
     expect(find.byKey(const Key('edit_profile_phone')), findsOneWidget);
     expect(find.text('Male'), findsOneWidget);
     expect(find.text('Female'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('edit_profile_save')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('edit_profile_save')), findsOneWidget);
     expect(find.text('Cancel & Revert'), findsOneWidget);
   });
@@ -153,6 +158,10 @@ void main() {
     expect(find.text('Appointment Reminders'), findsOneWidget);
     expect(find.text('Offers & Promotions'), findsOneWidget);
     expect(find.text('Hair Care Rituals'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Delete Account'),
+      200,
+    );
     expect(find.text('Change Password'), findsOneWidget);
     expect(find.text('Delete Account'), findsOneWidget);
   });
@@ -164,6 +173,11 @@ void main() {
 
     expect(find.text('Delete Your Account'), findsOneWidget);
     expect(find.text('Non-reversible'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('delete_account_confirm_button')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const Key('delete_account_confirm_button')));
     await tester.pumpAndSettle();
 

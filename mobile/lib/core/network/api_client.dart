@@ -93,7 +93,11 @@ class ApiClient {
       _dio.put(path, data: data);
 
   /// DELETE request
-  Future<Response> delete(String path) => _dio.delete(path);
+  Future<Response> delete(
+    String path, {
+    dynamic data,
+  }) =>
+      _dio.delete(path, data: data);
 
   /// Multipart file upload (for profile photos, AI hair images)
   Future<Response> upload(
