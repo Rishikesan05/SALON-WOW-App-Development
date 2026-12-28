@@ -6,6 +6,8 @@ import '../../../core/constants/app_colors.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../booking/application/booking_providers.dart';
 import '../../booking/data/booking_models.dart';
+import '../../customer_offers/application/customer_offers_providers.dart';
+import '../../customer_offers/data/customer_offer_models.dart';
 import '../../services/application/services_providers.dart';
 import '../../services/data/service_models.dart';
 import 'widgets/home_content_sections.dart';
@@ -201,6 +203,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final user = ref.watch(sessionProvider)?.user;
     CustomerAppointment? nextAppointment;
     List<SalonService>? liveServices;
+    CustomerOffer? featuredOffer;
 
     if (user != null) {
       final apptsAsync = ref.watch(myAppointmentsProvider);
@@ -214,6 +217,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       liveServices = ref
           .watch(servicesListProvider(const ServiceQuery(isActive: true)))
           .valueOrNull;
+      final liveOffers = ref.watch(customerOffersProvider).valueOrNull;
+      if (liveOffers != null && liveOffers.isNotEmpty) {
+        featuredOffer = liveOffers.first;
+      }
     }
 
     return Scaffold(
@@ -273,6 +280,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     ),
                     const SizedBox(height: 12),
                     SpecialOfferCard(
+                      offer: featuredOffer,
                       onClaim: () => context.push('/customer/offers'),
                     ),
                     const SizedBox(height: 24),
