@@ -1,97 +1,123 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../application/customer_profile_providers.dart';
+import 'widgets/last_stylist_rebook_card.dart';
+import 'widgets/profile_bottom_nav.dart';
+import 'widgets/profile_header_card.dart';
+import 'widgets/profile_menu_card.dart';
+import 'widgets/profile_shared_widgets.dart';
+import 'widgets/profile_stats_row.dart';
 
+/// Screen 28 - Customer Profile.
 class CustomerProfileScreen extends ConsumerWidget {
   const CustomerProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(customerProfileProvider);
+    final preferences = ref.watch(customerPreferencesProvider);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My profile'),
-        backgroundColor: AppColors.canvas,
-      ),
-      body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(error.toString())),
-        data: (item) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const CircleAvatar(
-                    radius: 32,
-                    backgroundColor: AppColors.accent,
-                    child: Icon(Icons.person, color: Colors.white, size: 32),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    item.name.isEmpty ? 'Salon WOW Customer' : item.name,
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+      backgroundColor: AppColors.canvas,
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    const ProfileTopBar(
+                      title: 'Profile',
+                      showBack: false,
                     ),
+                    Expanded(
+                      child: profile.when(
+                        loading: () => const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                        error: (error, _) => Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  error.toString(),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                FilledButton(
+                                  onPressed: () => ref
+                                      .read(customerProfileProvider.notifier)
+                                      .refresh(),
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        data: (item) => RefreshIndicator(
+                          onRefresh: () => ref
+                              .read(customerProfileProvider.notifier)
+                              .refresh(),
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
+                            children: [
+                              ProfileHeaderCard(profile: item),
+                              const SizedBox(height: 12),
+                              ProfileStatsRow(profile: item),
+                              const SizedBox(height: 12),
+                              LastStylistRebookCard(
+                                profile: item,
+                                onRebook: () =>
+                                    context.push('/booking/select-stylist'),
+                              ),
+                              const SizedBox(height: 12),
+                              ProfileMenuCard(
+                                notificationsEnabled:
+                                    preferences.notificationsEnabled,
+                                onNotificationsChanged: (value) => ref
+                                    .read(customerPreferencesProvider.notifier)
+                                    .toggleNotifications(value),
+                                onEditProfile: () =>
+                                    context.push('/profile/edit'),
+                                onSettings: () =>
+                                    context.push('/profile/settings'),
+                                onPrivacy: () =>
+                                    context.push('/profile/privacy'),
+                              ),
+                              const SizedBox(height: 12),
+                              ProfileLogoutCard(
+                                onTap: () => showModalBottomSheet<void>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (_) => const _LogoutSheet(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: SafeArea(
+                    top: false,
+                    child: ProfileBottomNav(selectedIndex: 4),
                   ),
-                  Text(item.phone,
-                      style: const TextStyle(color: Colors.white70)),
-                  const SizedBox(height: 12),
-                  Text('${item.wowPoints} WOW Points',
-                      style: const TextStyle(
-                        color: AppColors.accent,
-                        fontWeight: FontWeight.w700,
-                      )),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.check_circle_outline),
-                title: Text('${item.completedBookings} completed bookings'),
-              ),
-            ),
-            _ProfileTile(
-              icon: Icons.edit_outlined,
-              title: 'Edit profile',
-              onTap: () => context.push('/profile/edit'),
-            ),
-            _ProfileTile(
-              icon: Icons.tune,
-              title: 'Settings & preferences',
-              onTap: () => context.push('/profile/settings'),
-            ),
-            _ProfileTile(
-              icon: Icons.notifications_none,
-              title: 'Notifications',
-              onTap: () => context.push('/notifications'),
-            ),
-            _ProfileTile(
-              icon: Icons.privacy_tip_outlined,
-              title: 'Privacy & policy',
-              onTap: () => context.push('/profile/privacy'),
-            ),
-            _ProfileTile(
-              icon: Icons.logout,
-              title: 'Logout',
-              onTap: () => showModalBottomSheet<void>(
-                context: context,
-                builder: (_) => const _LogoutSheet(),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
