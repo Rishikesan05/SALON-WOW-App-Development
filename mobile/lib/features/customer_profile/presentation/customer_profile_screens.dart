@@ -8,6 +8,7 @@ import 'widgets/change_password_sheet.dart';
 import 'widgets/delete_account_widgets.dart';
 import 'widgets/edit_profile_widgets.dart';
 import 'widgets/last_stylist_rebook_card.dart';
+import 'widgets/logout_confirmation_sheet.dart';
 import 'widgets/preference_picker_sheet.dart';
 import 'widgets/privacy_widgets.dart';
 import 'widgets/profile_bottom_nav.dart';
@@ -103,7 +104,8 @@ class CustomerProfileScreen extends ConsumerWidget {
                                   context: context,
                                   isScrollControlled: true,
                                   backgroundColor: Colors.transparent,
-                                  builder: (_) => const _LogoutSheet(),
+                                  builder: (_) =>
+                                      LogoutConfirmationSheet(profile: item),
                                 ),
                               ),
                             ],
@@ -793,68 +795,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  const _ProfileTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(title),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _LogoutSheet extends StatelessWidget {
-  const _LogoutSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Log out of Salon WOW?',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => context.go('/login'),
-                    child: const Text('Logout'),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );
