@@ -68,3 +68,31 @@ class CustomerNotificationsException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Active filter tab on the Customer Notifications screen.
+enum CustomerNotificationFilter {
+  all('All'),
+  unread('Unread');
+
+  final String label;
+
+  const CustomerNotificationFilter(this.label);
+}
+
+/// Formats a notification timestamp as a short relative label.
+String formatNotificationRelativeTime(DateTime createdAt, {DateTime? now}) {
+  final current = (now ?? DateTime.now()).toLocal();
+  final created = createdAt.toLocal();
+  final diff = current.difference(created);
+
+  if (diff.isNegative) return 'Just now';
+  if (diff.inSeconds < 60) return 'Just now';
+  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+  if (diff.inHours < 24) return '${diff.inHours}h ago';
+  if (diff.inDays == 1) return 'Yesterday';
+  if (diff.inDays < 7) return '${diff.inDays} days ago';
+
+  final mm = created.month.toString().padLeft(2, '0');
+  final dd = created.day.toString().padLeft(2, '0');
+  return '${created.year}-$mm-$dd';
+}

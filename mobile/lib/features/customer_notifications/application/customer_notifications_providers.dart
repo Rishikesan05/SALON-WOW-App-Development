@@ -12,13 +12,17 @@ class CustomerNotificationsNotifier
     extends AsyncNotifier<List<CustomerNotification>> {
   @override
   Future<List<CustomerNotification>> build() {
-    return ref.read(customerNotificationsRepositoryProvider).fetchNotifications();
+    return ref
+        .read(customerNotificationsRepositoryProvider)
+        .fetchNotifications();
   }
 
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(customerNotificationsRepositoryProvider).fetchNotifications(),
+      () => ref
+          .read(customerNotificationsRepositoryProvider)
+          .fetchNotifications(),
     );
   }
 
@@ -43,3 +47,29 @@ final customerNotificationsProvider = AsyncNotifierProvider<
     CustomerNotificationsNotifier, List<CustomerNotification>>(
   CustomerNotificationsNotifier.new,
 );
+
+/// Active filter tab on the Customer Notifications screen.
+final customerNotificationFilterProvider =
+    StateProvider<CustomerNotificationFilter>(
+  (ref) => CustomerNotificationFilter.all,
+);
+
+/// Notifications after applying the active filter tab.
+final filteredCustomerNotificationsProvider =
+    Provider<AsyncValue<List<CustomerNotification>>>((ref) {
+  final async = ref.watch(customerNotificationsProvider);
+  final filter = ref.watch(customerNotificationFilterProvider);
+  return async.whenData((items) {
+    if (filter == CustomerNotificationFilter.all) return items;
+    return items.where((n) => !n.isRead).toList();
+  });
+});
+
+/// Number of unread notifications currently in state (for the tab badge).
+final unreadNotificationCountProvider = Provider<int>((ref) {
+  final async = ref.watch(customerNotificationsProvider);
+  return async.maybeWhen(
+    data: (items) => items.where((n) => !n.isRead).length,
+    orElse: () => 0,
+  );
+});
