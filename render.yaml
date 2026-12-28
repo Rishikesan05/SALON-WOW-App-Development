@@ -1,18 +1,29 @@
+databases:
+  - name: salon-wow-db
+    databaseName: salon_wow
+    user: salon_wow_user
+    plan: free
+    region: singapore
+
 services:
   - type: web
     name: salon-wow-api
     runtime: node
     plan: free
+    region: singapore
+    branch: develop
     rootDir: .
     buildCommand: >-
-      npm ci &&
+      npm ci --include=dev &&
+      npx prisma generate --schema=prisma/schema.prisma &&
       cd backend &&
-      npm ci &&
+      npm ci --include=dev &&
       npx prisma generate --schema=../prisma/schema.prisma &&
       npm run build
     startCommand: >-
       cd backend &&
       npx prisma migrate deploy --schema=../prisma/schema.prisma &&
+      node ../prisma/seed-if-empty.js &&
       npm run start:prod
     healthCheckPath: /api
     envVars:
@@ -21,9 +32,13 @@ services:
       - key: PORT
         value: 3000
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: salon-wow-db
+          property: connectionString
       - key: DIRECT_URL
-        sync: false
+        fromDatabase:
+          name: salon-wow-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
@@ -33,4 +48,4 @@ services:
       - key: JWT_REFRESH_EXPIRY
         value: 7d
       - key: GEMINI_API_KEY
-        sync: false
+        value: ""
