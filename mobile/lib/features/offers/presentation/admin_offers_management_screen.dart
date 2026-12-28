@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../application/admin_offers_providers.dart';
 import '../data/offer_models.dart';
 import 'widgets/admin_offer_widgets.dart';
@@ -129,6 +130,7 @@ class _AdminOffersManagementScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const AdminBottomNavBar(currentIndex: 3),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,

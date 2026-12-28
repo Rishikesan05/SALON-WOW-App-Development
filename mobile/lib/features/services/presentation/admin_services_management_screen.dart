@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../application/admin_services_providers.dart';
 import '../application/services_providers.dart';
 import '../data/service_models.dart';
@@ -171,6 +172,7 @@ class _AdminServicesManagementScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const AdminBottomNavBar(currentIndex: 2),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/admin_bottom_nav_bar.dart';
 import '../application/admin_appointments_providers.dart';
 import '../data/admin_appointment_models.dart';
 import 'widgets/admin_appointment_card.dart';
@@ -137,6 +138,7 @@ class _AdminAppointmentsDashboardScreenState
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      bottomNavigationBar: const AdminBottomNavBar(currentIndex: 1),
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         surfaceTintColor: Colors.transparent,
