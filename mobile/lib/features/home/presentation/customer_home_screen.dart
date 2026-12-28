@@ -88,6 +88,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
+                  key: const Key('admin_home_entry_button'),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/admin/home');
+                  },
+                  icon: const Icon(Icons.dashboard_customize_outlined, size: 18),
+                  label: const Text('Admin · Home Dashboard'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(sheetContext).pop();
                     context.push('/admin/services');
