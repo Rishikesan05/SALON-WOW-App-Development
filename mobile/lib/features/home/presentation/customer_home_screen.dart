@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../booking/application/booking_providers.dart';
+import '../../booking/data/booking_models.dart';
+import '../../services/application/services_providers.dart';
+import '../../services/data/service_models.dart';
 import 'widgets/home_content_sections.dart';
 import 'widgets/home_top_sections.dart';
 
@@ -50,6 +54,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   void _showProfileSheet() {
     final user = ref.read(sessionProvider)?.user;
+    final showAdminShortcuts =
+        user == null || user.role.toUpperCase() == 'ADMIN';
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -95,80 +101,82 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  key: const Key('admin_home_entry_button'),
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    context.push('/admin/home');
-                  },
-                  icon: const Icon(Icons.dashboard_customize_outlined, size: 18),
-                  label: const Text('Admin · Home Dashboard'),
+              if (showAdminShortcuts) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('admin_home_entry_button'),
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push('/admin/home');
+                    },
+                    icon: const Icon(Icons.dashboard_customize_outlined, size: 18),
+                    label: const Text('Admin · Home Dashboard'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    context.push('/admin/services');
-                  },
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: const Text('Admin · Customise Services'),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push('/admin/services');
+                    },
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: const Text('Admin · Customise Services'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    context.push('/admin/schedule-blocks');
-                  },
-                  icon: const Icon(Icons.event_busy_rounded, size: 18),
-                  label: const Text('Admin · Block Schedule'),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push('/admin/schedule-blocks');
+                    },
+                    icon: const Icon(Icons.event_busy_rounded, size: 18),
+                    label: const Text('Admin · Block Schedule'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    context.push('/admin/stylists');
-                  },
-                  icon: const Icon(Icons.people_outline_rounded, size: 18),
-                  label: const Text('Admin · Stylist Management'),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push('/admin/stylists');
+                    },
+                    icon: const Icon(Icons.people_outline_rounded, size: 18),
+                    label: const Text('Admin · Stylist Management'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    context.push('/admin/offers');
-                  },
-                  icon: const Icon(Icons.local_offer_outlined, size: 18),
-                  label: const Text('Admin · Customise Offers'),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push('/admin/offers');
+                    },
+                    icon: const Icon(Icons.local_offer_outlined, size: 18),
+                    label: const Text('Admin · Customise Offers'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  key: const Key('admin_appointments_profile_button'),
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    context.push('/admin/appointments');
-                  },
-                  icon: const Icon(Icons.event_note_rounded, size: 18),
-                  label: const Text('Admin · Appointments'),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('admin_appointments_profile_button'),
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      context.push('/admin/appointments');
+                    },
+                    icon: const Icon(Icons.event_note_rounded, size: 18),
+                    label: const Text('Admin · Appointments'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -191,6 +199,22 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(sessionProvider)?.user;
+    CustomerAppointment? nextAppointment;
+    List<SalonService>? liveServices;
+
+    if (user != null) {
+      final apptsAsync = ref.watch(myAppointmentsProvider);
+      final upcoming = apptsAsync.valueOrNull
+              ?.where((a) => a.isUpcoming)
+              .toList() ??
+          const <CustomerAppointment>[];
+      if (upcoming.isNotEmpty) {
+        nextAppointment = upcoming.first;
+      }
+      liveServices = ref
+          .watch(servicesListProvider(const ServiceQuery(isActive: true)))
+          .valueOrNull;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -226,6 +250,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     ),
                     const SizedBox(height: 12),
                     UpcomingAppointmentCard(
+                      appointment: nextAppointment,
                       onViewDetails: () => context.push('/bookings'),
                     ),
                     const SizedBox(height: 24),
@@ -236,6 +261,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     ),
                     const SizedBox(height: 12),
                     PopularServicesList(
+                      services: liveServices,
+                      onSelectService: (service) =>
+                          context.push('/booking/select-slot', extra: service),
                       onAdd: () => context.push('/services'),
                     ),
                     const SizedBox(height: 24),

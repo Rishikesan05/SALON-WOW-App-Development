@@ -1,19 +1,39 @@
 class SalonDetails {
   final String name;
   final String address;
+  final String city;
   final String phone;
   final String rating;
+  final int reviewCount;
+  final int establishedYear;
+  final String opensAt;
+  final String closesAt;
   final Map<String, String> openingHours;
   final String mapUrl;
 
   const SalonDetails({
     this.name = 'Salon WOW',
     this.address = '',
+    this.city = 'Belihuloya',
     this.phone = '',
     this.rating = '',
+    this.reviewCount = 184,
+    this.establishedYear = 2019,
+    this.opensAt = '09:00',
+    this.closesAt = '19:00',
     this.openingHours = const {},
     this.mapUrl = '',
   });
+
+  static String _formatClock(dynamic raw, String fallback) {
+    final text = (raw ?? '').toString().trim();
+    if (text.isEmpty) return fallback;
+    final isoMatch = RegExp(r'T(\d{2}:\d{2})').firstMatch(text);
+    if (isoMatch != null) return isoMatch.group(1)!;
+    final hmMatch = RegExp(r'^(\d{2}:\d{2})').firstMatch(text);
+    if (hmMatch != null) return hmMatch.group(1)!;
+    return text;
+  }
 
   factory SalonDetails.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map
@@ -26,11 +46,22 @@ class SalonDetails {
         hours[key.toString()] = value.toString();
       });
     }
+    final rawReviews = data['google_review_count'] ?? data['reviewCount'];
+    final rawEst = data['established_year'] ?? data['establishedYear'];
     return SalonDetails(
       name: (data['name'] ?? data['salon_name'] ?? 'Salon WOW').toString(),
       address: (data['address'] ?? '').toString(),
+      city: (data['city'] ?? 'Belihuloya').toString(),
       phone: (data['phone'] ?? data['contact'] ?? '').toString(),
       rating: (data['rating'] ?? data['google_rating'] ?? '').toString(),
+      reviewCount: rawReviews is num
+          ? rawReviews.toInt()
+          : int.tryParse('${rawReviews ?? ''}') ?? 184,
+      establishedYear: rawEst is num
+          ? rawEst.toInt()
+          : int.tryParse('${rawEst ?? ''}') ?? 2019,
+      opensAt: _formatClock(data['opens_at'] ?? data['opensAt'], '09:00'),
+      closesAt: _formatClock(data['closes_at'] ?? data['closesAt'], '19:00'),
       openingHours: hours,
       mapUrl: (data['map_url'] ?? data['maps_url'] ?? '').toString(),
     );
