@@ -160,3 +160,140 @@ class _GenderOption extends StatelessWidget {
     );
   }
 }
+
+/// Styled rounded white text input matching the Edit Profile mockup (Screen 29).
+class ProfileLabeledTextField extends StatelessWidget {
+  final Key? fieldKey;
+  final TextEditingController controller;
+  final IconData leadingIcon;
+  final Widget? trailing;
+  final String hintText;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+
+  const ProfileLabeledTextField({
+    super.key,
+    this.fieldKey,
+    required this.controller,
+    required this.leadingIcon,
+    this.trailing,
+    required this.hintText,
+    this.keyboardType = TextInputType.text,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      key: fieldKey,
+      controller: controller,
+      keyboardType: keyboardType,
+      validator: validator,
+      style: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 14,
+          color: AppColors.textLight,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        prefixIcon: Icon(leadingIcon, size: 19, color: const Color(0xFF8C877E)),
+        suffixIcon: trailing,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFECEAE4)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sri Lanka phone input with flag pill and verified amber shield badge.
+class ProfilePhoneField extends StatelessWidget {
+  final TextEditingController controller;
+  final String? Function(String?)? validator;
+
+  const ProfilePhoneField({
+    super.key,
+    required this.controller,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      key: const Key('edit_profile_phone'),
+      controller: controller,
+      keyboardType: TextInputType.phone,
+      validator: validator,
+      style: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: '+94 77 123 4567',
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🇱🇰', style: TextStyle(fontSize: 16)),
+              const SizedBox(width: 6),
+              Container(
+                width: 1,
+                height: 20,
+                color: const Color(0xFFE5E2DB),
+              ),
+            ],
+          ),
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        suffixIcon: const Icon(
+          Icons.verified_user_outlined,
+          size: 18,
+          color: AppColors.accent,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFECEAE4)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+        ),
+      ),
+    );
+  }
+}
