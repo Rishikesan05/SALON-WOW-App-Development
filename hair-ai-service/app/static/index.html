@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salon WOW Hairstyle AI</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#F4F4F2;color:#111;max-width:520px;margin:0 auto;padding:16px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:8px}
+input[type=checkbox]{width:auto}
+button{background:#111;color:#fff;border:0;border-radius:8px;padding:10px 16px;margin-top:12px;cursor:pointer}
+button:disabled{opacity:.4}
+img{max-width:100%;border-radius:8px;margin-top:8px}
+.card{background:#fff;border-left:4px solid #DE9D2E;border-radius:8px;padding:12px;margin-top:12px}
+#status{margin-top:12px;font-weight:600}
+</style></head><body>
+<h1>Hairstyle AI</h1>
+<label for="key">Service API key (from .env)</label><input id="key" type="password">
+<label for="photo">Front-facing photo</label><input id="photo" type="file" accept="image/*">
+<img id="preview" hidden alt="Your photo">
+<label for="pref">What would you like?</label><input id="pref" placeholder="short, easy to manage">
+<label for="services">Salon services (JSON)</label>
+<textarea id="services" rows="4">[{"id":"1","name":"Haircut"},{"id":"2","name":"Hair colouring"},{"id":"3","name":"Hair styling"}]</textarea>
+<label><input id="consent" type="checkbox"> I am 18 or older and agree to send this photo to Google Gemini for analysis</label>
+<button id="go">Get suggestions</button>
+<div id="status" role="status"></div>
+<div id="results"></div>
+<script>
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+};
+
+$("photo").onchange = () => {
+  const file = $("photo").files[0];
+  $("preview").hidden = !file;
+  if (file) $("preview").src = URL.createObjectURL(file);
+  $("results").replaceChildren();
+};
+
+async function send(path, fields) {
+  if (!$("consent").checked) throw new Error("Please tick the consent box.");
+  const file = $("photo").files[0];
+  if (!file) throw new Error("Choose a photo first.");
+  const form = new FormData();
+  form.append("photo", file);
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  const response = await fetch(path, {method: "POST", headers: {"X-API-Key": $("key").value}, body: form});
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Request failed (" + response.status + ")");
+  return body;
+}
+
+async function run(button, work) {
+  button.disabled = true;
+  $("status").textContent = "Working...";
+  try { await work(); $("status").textContent = ""; }
+  catch (error) { $("status").textContent = error.message; }
+  button.disabled = false;
+}
+
+$("go").onclick = () => run($("go"), async () => {
+  $("results").replaceChildren();
+  const data = await send("/analyze", {services: $("services").value, preference: $("pref").value});
+  add($("results"), "p", "Face shape: " + data.faceShape + " | Hair texture: " + data.hairTexture);
+  let names = {};
+  try { names = Object.fromEntries(JSON.parse($("services").value).map(s => [s.id, s.name])); } catch {}
+  for (const item of data.suggestions) {
+    const card = add($("results"), "div");
+    card.className = "card";
+    add(card, "h3", item.style);
+    add(card, "p", item.reason);
+    if (item.serviceId) add(card, "p", "Service: " + (names[item.serviceId] || item.serviceId));
+    const button = add(card, "button", "Try this style");
+    button.onclick = () => run(button, async () => {
+      const result = await send("/try-on", {style: item.style});
+      const img = card.querySelector("img") || add(card, "img");
+      img.alt = item.style;
+      img.src = "data:" + result.mimeType + ";base64," + result.imageBase64;
+    });
+  }
+});
+</script>
+</body></html>
