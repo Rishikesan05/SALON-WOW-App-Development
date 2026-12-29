@@ -22,6 +22,11 @@ abstract class ApiConstants {
   static String stylistAvailability(String id) => '/stylists/$id/availability';
   static const String stylistSlotCheck = '/stylists/slots/check';
 
+  // ─── AI Hair Recommendation Endpoints ───
+  static const String aiValidateFace = '/ai/validate-face';
+  static const String aiRecommend = '/ai/recommend';
+  static const String aiTryOn = '/ai/try-on';
+
   // ─── Timeouts (accommodates Render free-tier cold starts) ───
   static const Duration connectTimeout = Duration(seconds: 60);
   static const Duration receiveTimeout = Duration(seconds: 60);
