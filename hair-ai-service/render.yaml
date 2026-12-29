@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: hairstyle-recommendation-ai
+    runtime: docker
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SERVICE_API_KEY
+        sync: false

@@ -86,6 +86,61 @@ class AiRecommendRepository {
     }
   }
 
+  /// Calls the NestJS `/ai/validate-face` endpoint powered by hair-ai-service.
+  /// Never consumes AI credits.
+  Future<FaceCheckResult> validateFace({
+    required String imageBase64,
+    String mimeType = 'image/jpeg',
+  }) async {
+    try {
+      final response = await _apiClient.post(
+        '/ai/validate-face',
+        data: {
+          'image_base64': imageBase64,
+          'mime_type': mimeType,
+        },
+      );
+      if (response.data is Map) {
+        return FaceCheckResult.fromJson(
+          Map<String, dynamic>.from(response.data as Map),
+        );
+      }
+      return const FaceCheckResult(ok: true);
+    } on DioException catch (error) {
+      throw AiRecommendException(
+        _message(error, 'Unable to validate photo. Please try again.'),
+      );
+    }
+  }
+
+  /// Calls the NestJS `/ai/try-on` endpoint to preview a selected hairstyle.
+  Future<TryOnResult> tryOnStyle({
+    required String imageBase64,
+    required String style,
+    String mimeType = 'image/jpeg',
+  }) async {
+    try {
+      final response = await _apiClient.post(
+        '/ai/try-on',
+        data: {
+          'image_base64': imageBase64,
+          'mime_type': mimeType,
+          'style': style.trim(),
+        },
+      );
+      if (response.data is Map) {
+        return TryOnResult.fromJson(
+          Map<String, dynamic>.from(response.data as Map),
+        );
+      }
+      throw const AiRecommendException('Empty try-on response.');
+    } on DioException catch (error) {
+      throw AiRecommendException(
+        _message(error, 'Unable to generate hairstyle preview.'),
+      );
+    }
+  }
+
   /// No-op client hook kept for provider/test compatibility because backend
   /// `/ai/recommend` atomically decrements `ai_credits` server-side.
   Future<void> consumeCredit() async {}

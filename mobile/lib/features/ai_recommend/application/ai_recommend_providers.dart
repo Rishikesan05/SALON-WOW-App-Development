@@ -70,3 +70,63 @@ final aiAnalysisProvider = StateNotifierProvider<AiAnalysisNotifier,
     ref.read(aiCreditsProvider.notifier),
   );
 });
+
+final faceCheckStateProvider =
+    StateProvider<AsyncValue<FaceCheckResult?>>((ref) => const AsyncData(null));
+
+final tryOnStateProvider =
+    StateProvider<AsyncValue<TryOnResult?>>((ref) => const AsyncData(null));
+
+class AiVirtualTryOnController {
+  final AiRecommendRepository repository;
+  final Ref ref;
+
+  const AiVirtualTryOnController(this.repository, this.ref);
+
+  Future<FaceCheckResult> validatePhoto({
+    required String imageBase64,
+    String mimeType = 'image/jpeg',
+  }) async {
+    ref.read(faceCheckStateProvider.notifier).state = const AsyncLoading();
+    try {
+      final result = await repository.validateFace(
+        imageBase64: imageBase64,
+        mimeType: mimeType,
+      );
+      ref.read(faceCheckStateProvider.notifier).state = AsyncData(result);
+      return result;
+    } catch (error, stack) {
+      ref.read(faceCheckStateProvider.notifier).state =
+          AsyncError(error, stack);
+      rethrow;
+    }
+  }
+
+  Future<TryOnResult> previewStyle({
+    required String imageBase64,
+    required String style,
+    String mimeType = 'image/jpeg',
+  }) async {
+    ref.read(tryOnStateProvider.notifier).state = const AsyncLoading();
+    try {
+      final result = await repository.tryOnStyle(
+        imageBase64: imageBase64,
+        style: style,
+        mimeType: mimeType,
+      );
+      ref.read(tryOnStateProvider.notifier).state = AsyncData(result);
+      return result;
+    } catch (error, stack) {
+      ref.read(tryOnStateProvider.notifier).state = AsyncError(error, stack);
+      rethrow;
+    }
+  }
+}
+
+final aiVirtualTryOnControllerProvider =
+    Provider<AiVirtualTryOnController>((ref) {
+  return AiVirtualTryOnController(
+    ref.watch(aiRecommendRepositoryProvider),
+    ref,
+  );
+});

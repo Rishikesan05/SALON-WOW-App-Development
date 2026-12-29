@@ -1,0 +1,8 @@
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+numpy<2
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic-settings>=2.4
+google-genai>=2.0

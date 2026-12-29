@@ -2,7 +2,19 @@ import { BadRequestException, Injectable, ServiceUnavailableException } from '@n
 import { ConfigService } from '@nestjs/config';
 import { ServiceCategory } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AiRecommendDto } from './dto/ai.dto';
+import { AiRecommendDto, AiTryOnDto, AiValidateFaceDto } from './dto/ai.dto';
+
+interface HairAiSuggestion {
+  style: string;
+  reason: string;
+  serviceId?: string | null;
+}
+
+interface HairAiAnalysisResponse {
+  faceShape: string;
+  hairTexture: string;
+  suggestions: HairAiSuggestion[];
+}
 
 @Injectable()
 export class AiService {
@@ -122,6 +134,146 @@ export class AiService {
       ...parsed,
       remaining_credits: updatedUser.ai_credits,
       max_credits: 2,
+    };
+  }
+
+  private getMicroserviceConfig(): { url: string; apiKey: string } | null {
+    const url = this.configService.get<string>('HAIR_AI_SERVICE_URL')?.trim();
+    const apiKey = this.configService.get<string>('HAIR_AI_SERVICE_API_KEY')?.trim();
+    if (!url || !apiKey) return null;
+    return { url: url.replace(/\/+$/, ''), apiKey };
+  }
+
+  private buildPhotoBlob(imageBase64: string, mimeType = 'image/jpeg'): Blob {
+    const cleaned = imageBase64.replace(/^data:[^;]+;base64,/, '');
+    const buffer = Buffer.from(cleaned, 'base64');
+    return new Blob([buffer], { type: mimeType });
+  }
+
+  /**
+   * Validates selfie quality and face proportions via the Python hair-ai-service.
+   * Never deducts AI credits.
+   */
+  async validateFace(dto: AiValidateFaceDto) {
+    const cfg = this.getMicroserviceConfig();
+    if (!cfg) {
+      return {
+        ok: true,
+        reason: null,
+        hints: null,
+        source: 'local-fallback',
+      };
+    }
+
+    const form = new FormData();
+    form.append('photo', this.buildPhotoBlob(dto.image_base64, dto.mime_type), 'selfie.jpg');
+
+    const response = await fetch(`${cfg.url}/validate-face`, {
+      method: 'POST',
+      headers: { 'X-API-Key': cfg.apiKey },
+      body: form,
+    });
+
+    if (!response.ok) {
+      throw new ServiceUnavailableException('Face validation service unavailable');
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Generates a virtual hairstyle try-on preview via the Python hair-ai-service.
+   * Never deducts credits when the upstream call fails.
+   */
+  async tryOnStyle(userId: string, dto: AiTryOnDto) {
+    const cfg = this.getMicroserviceConfig();
+    if (!cfg) {
+      throw new ServiceUnavailableException(
+        'Virtual try-on service is not configured (missing HAIR_AI_SERVICE_URL)',
+      );
+    }
+
+    const form = new FormData();
+    form.append('photo', this.buildPhotoBlob(dto.image_base64, dto.mime_type), 'selfie.jpg');
+    form.append('style', dto.style.trim());
+
+    const response = await fetch(`${cfg.url}/try-on`, {
+      method: 'POST',
+      headers: { 'X-API-Key': cfg.apiKey },
+      body: form,
+    });
+
+    if (!response.ok) {
+      throw new ServiceUnavailableException('Virtual try-on failed. No credit was used.');
+    }
+
+    const payload = (await response.json()) as {
+      mimeType: string;
+      imageBase64: string;
+    };
+    return {
+      user_id: userId,
+      style: dto.style.trim(),
+      mime_type: payload.mimeType,
+      image_base64: payload.imageBase64,
+    };
+  }
+
+  /**
+   * Calls the Python hair-ai-service `/analyze` endpoint directly when configured.
+   * Only decrements `ai_credits` after a successful 200 response.
+   */
+  async analyzeViaMicroservice(
+    userId: string,
+    dto: AiRecommendDto,
+    activeServices: Array<{ service_id: string; name: string }>,
+  ): Promise<Record<string, unknown> | null> {
+    const cfg = this.getMicroserviceConfig();
+    if (!cfg) return null;
+
+    const form = new FormData();
+    form.append('photo', this.buildPhotoBlob(dto.image_base64, dto.mime_type), 'selfie.jpg');
+    form.append(
+      'services',
+      JSON.stringify(activeServices.map((s) => ({ id: s.service_id, name: s.name }))),
+    );
+    form.append('preference', dto.preferences ?? '');
+
+    const response = await fetch(`${cfg.url}/analyze`, {
+      method: 'POST',
+      headers: { 'X-API-Key': cfg.apiKey },
+      body: form,
+    });
+
+    if (!response.ok) {
+      throw new ServiceUnavailableException('AI microservice unavailable. No credit was used.');
+    }
+
+    const data = (await response.json()) as HairAiAnalysisResponse;
+    const decremented = await this.prisma.user.updateMany({
+      where: { user_id: userId, ai_credits: { gte: 1 } },
+      data: { ai_credits: { decrement: 1 } },
+    });
+    if (decremented.count === 0) {
+      throw new BadRequestException('No AI credits remaining');
+    }
+
+    const updatedUser = await this.prisma.user.findUniqueOrThrow({
+      where: { user_id: userId },
+      select: { ai_credits: true },
+    });
+
+    return {
+      face_shape: data.faceShape,
+      hair_texture: data.hairTexture,
+      recommendations: (data.suggestions ?? []).map((s) => ({
+        style_name: s.style,
+        description: s.reason,
+        matched_service_id: s.serviceId ?? null,
+      })),
+      remaining_credits: updatedUser.ai_credits,
+      max_credits: 2,
+      source: 'hair-ai-service',
     };
   }
 }

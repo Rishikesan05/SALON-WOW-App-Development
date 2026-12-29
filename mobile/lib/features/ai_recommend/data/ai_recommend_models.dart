@@ -103,3 +103,79 @@ class AiRecommendException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Facial proportion ratios returned by MediaPipe Face Mesh in hair-ai-service.
+class FaceHints {
+  final double lengthToWidth;
+  final double jawToCheek;
+
+  const FaceHints({
+    required this.lengthToWidth,
+    required this.jawToCheek,
+  });
+
+  factory FaceHints.fromJson(Map<String, dynamic> json) {
+    double readDouble(String snake, String camel) {
+      final raw = json[snake] ?? json[camel];
+      if (raw is num) return raw.toDouble();
+      return double.tryParse('${raw ?? ''}') ?? 0.0;
+    }
+
+    return FaceHints(
+      lengthToWidth: readDouble('length_to_width', 'lengthToWidth'),
+      jawToCheek: readDouble('jaw_to_cheek', 'jawToCheek'),
+    );
+  }
+}
+
+/// Response model for `POST /ai/validate-face`.
+class FaceCheckResult {
+  final bool ok;
+  final String? reason;
+  final FaceHints? hints;
+
+  const FaceCheckResult({
+    required this.ok,
+    this.reason,
+    this.hints,
+  });
+
+  factory FaceCheckResult.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json;
+    final rawHints = data['hints'];
+    return FaceCheckResult(
+      ok: data['ok'] == true,
+      reason: data['reason']?.toString(),
+      hints: rawHints is Map
+          ? FaceHints.fromJson(Map<String, dynamic>.from(rawHints))
+          : null,
+    );
+  }
+}
+
+/// Response model for `POST /ai/try-on`.
+class TryOnResult {
+  final String style;
+  final String mimeType;
+  final String imageBase64;
+
+  const TryOnResult({
+    required this.style,
+    required this.mimeType,
+    required this.imageBase64,
+  });
+
+  factory TryOnResult.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json;
+    return TryOnResult(
+      style: (data['style'] ?? '').toString(),
+      mimeType: (data['mime_type'] ?? data['mimeType'] ?? 'image/jpeg').toString(),
+      imageBase64:
+          (data['image_base64'] ?? data['imageBase64'] ?? '').toString(),
+    );
+  }
+}

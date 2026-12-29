@@ -19,3 +19,28 @@ export class AiRecommendDto {
   @MaxLength(200)
   preferences?: string;
 }
+
+export class AiValidateFaceDto {
+  @IsString()
+  @IsNotEmpty()
+  image_base64: string;
+
+  @IsOptional()
+  @IsString()
+  mime_type?: string = 'image/jpeg';
+}
+
+export class AiTryOnDto {
+  @IsString()
+  @IsNotEmpty()
+  image_base64: string;
+
+  @IsOptional()
+  @IsString()
+  mime_type?: string = 'image/jpeg';
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  style: string;
+}
